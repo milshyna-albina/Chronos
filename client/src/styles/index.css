@@ -1,3 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-page: #feeff2;
+  --bg-surface: #fff9fb;
+  --text-primary: #96625e;
+  --text-secondary: #7d6269;
+  --border-primary: #ffa8bd;
+  --border-divider: #f2e1e7;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+.calendar-page {
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.calendar-page * {
+  box-sizing: border-box;
+}
+
+.calendar-page button,
+.calendar-page input,
+.calendar-page select {
+  font-family: inherit;
+}
+
 .avatar {
   border-radius: 50%;
   object-fit: cover;

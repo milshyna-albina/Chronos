@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuthContext } from '../../context/AuthContext.js';
 import { getCalendarsWithEvents } from '../../services/calendarService.js';
 import { deleteEvent } from '../../services/eventService.js';
+import CalendarHeader from './CalendarHeader.jsx';
 import CalendarList from './CalendarList.jsx';
 import EventForm from '../event/EventForm.jsx';
 import EventDetails from '../event/EventDetails.jsx';
@@ -50,7 +51,7 @@ const getEventPermissions = (event, calendars, user) => {
     };
 };
 
-function CalendarGrid({ searchedEvent }) {
+function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileClick, onLogout }) {
     const { user } = useAuthContext();
     const [currentDate, setCurrentDate] = useState(new Date());
     const [calendars, setCalendars] = useState({ owned: [], shared: [], invitedEvents: [] });
@@ -164,6 +165,20 @@ function CalendarGrid({ searchedEvent }) {
         } else {
             setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
         }
+        setSelectedDate(null);
+        setViewingEvent(null);
+        setEditingEvent(null);
+    };
+
+    const handleToday = () => {
+        setCurrentDate(new Date());
+        setSelectedDate(null);
+        setViewingEvent(null);
+        setEditingEvent(null);
+    };
+
+    const handleViewModeChange = (mode) => {
+        setViewMode(mode);
         setSelectedDate(null);
         setViewingEvent(null);
         setEditingEvent(null);
@@ -306,6 +321,20 @@ function CalendarGrid({ searchedEvent }) {
 
     return (
         <div>
+            <CalendarHeader
+                user={user}
+                title={viewMode === 'year' ? getYear : `${monthNames[getMonth]} ${getYear}`}
+                viewMode={viewMode}
+                onPrev={handlePrev}
+                onNext={handleNext}
+                onToday={handleToday}
+                onViewModeChange={handleViewModeChange}
+                onSelectEvent={onSelectEvent}
+                onViewProfile={onViewProfile}
+                onProfileClick={onProfileClick}
+                onLogout={onLogout}
+            />
+
             {error && <p>{error}</p>}
 
             <CalendarList
@@ -325,18 +354,6 @@ function CalendarGrid({ searchedEvent }) {
                     ))}
                 </div>
             )}
-
-            <div>
-                <button onClick={() => { setViewMode('week'); setSelectedDate(null); setViewingEvent(null); setEditingEvent(null); }}>Week</button>
-                <button onClick={() => { setViewMode('month'); setSelectedDate(null); setViewingEvent(null); setEditingEvent(null); }}>Month</button>
-                <button onClick={() => { setViewMode('year'); setSelectedDate(null); setViewingEvent(null); setEditingEvent(null); }}>Year</button>
-            </div>
-
-            <div>
-                <button onClick={handlePrev}>Previous</button>
-                <h2>{viewMode === 'year' ? getYear : `${monthNames[getMonth]} ${getYear}`}</h2>
-                <button onClick={handleNext}>Next</button>
-            </div>
 
             <CalendarView
                 viewMode={viewMode}
