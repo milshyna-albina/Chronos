@@ -340,7 +340,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     );
 
     return (
-        <div>
+        <div className="calendar-shell">
             <CalendarHeader
                 user={user}
                 title={viewMode === 'year' ? getYear : `${monthNames[getMonth]} ${getYear}`}

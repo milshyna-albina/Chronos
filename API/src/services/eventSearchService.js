@@ -147,16 +147,17 @@ const searchUserEvents = async (userId, query, limit = 10) => {
     );
     const chosenOcc = occs.find(occ => new Date(occ.endDate) >= now) ||
       occs[occs.length - 1] || doc;
+    const chosenData = typeof chosenOcc.toJSON === 'function' ? chosenOcc.toJSON() : chosenOcc;
 
-    const key = `series_${doc._id}_${new Date(chosenOcc.startDate).toISOString()}`;
+    const key = `series_${doc._id}_${new Date(chosenData.startDate).toISOString()}`;
     if (!seenKeys.has(key)) {
       seenKeys.add(key);
       results.push({
-        ...chosenOcc.toJSON(),
+        ...chosenData,
         seriesId: doc._id.toString(),
         calendarId: calendarInfo ? calendarInfo._id.toString() : doc.calendarId.toString(),
         calendarName: calendarInfo?.name || 'Shared Event',
-        calendarColor: calendarInfo.color || chosenOcc.color || '#dfc1cc',
+        calendarColor: calendarInfo.color || chosenData.color || '#dfc1cc',
         isRecurring: true
       });
     }

@@ -1,5 +1,6 @@
 .calendar-sidebar {
     width: 300px;
+    margin: 0 0 25px 25px;
 }
 
 .sidebar-create-btn {
@@ -159,6 +160,8 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    max-height: 140px;
+    overflow-y: auto;
 }
 
 .sidebar-item-block {

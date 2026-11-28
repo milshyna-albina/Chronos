@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../../styles/month.css';
 
 function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick }) {
     const isMultiDayEvent = (event) => {
@@ -9,8 +10,9 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
     };
 
     const renderEvents = (dayObj) => {
-        return getEventsForDay(dayObj.fullDate).filter(event => !isMultiDayEvent(event)).map(event => (
-                <div key={event.id} onClick={(e) => onEventClick(e, event)} style={{ backgroundColor: event.displayColor }}>
+        return getEventsForDay(dayObj.fullDate).filter(event => !isMultiDayEvent(event))
+            .map(event => (
+                <div key={event.id}  className="month-event" onClick={(e) => onEventClick(e, event)} style={{ backgroundColor: event.displayColor }}>
                     {event.type} {event.name}
                 </div>
             ));
@@ -60,7 +62,8 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
 
         const lanes = [];
 
-        Array.from(weekEvents.values()).sort((a, b) => a.startColumn - b.startColumn).forEach(event => {
+        Array.from(weekEvents.values()).sort((a, b) => a.startColumn - b.startColumn)
+            .forEach(event => {
                 let lane = 0;
 
                 while (lanes[lane]?.some(item => event.startColumn < item.endColumn && event.endColumn > item.startColumn)) {
@@ -74,12 +77,20 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
                 lanes[lane].push(event);
             });
 
+        const isLastWeek = weekIndex === weeks.length - 1;
+        const dayRowClasses = [
+            lanes.length === 0 ? 'month-week-end' : '',
+            lanes.length === 0 && isLastWeek ? 'month-grid-bottom' : ''
+        ].filter(Boolean).join(' ');
+
         return (
             <React.Fragment key={weekIndex}>
-                <tr>
+                <tr className={dayRowClasses}>
                     {week.map((dayObj, dayIndex) => (
-                        <td key={dayIndex} onClick={() => dayObj && onDayClick(dayObj)}>
-                            <div>{dayObj?.dayNumber || ''}</div>
+                        <td key={dayIndex} className={`month-cell ${lanes.length === 0 ? 'month-cell-empty-week' : ''}`} onClick={() => dayObj && onDayClick(dayObj)}>
+                            <div className={`month-day-number ${dayObj?.isOutside ? 'month-day-outside' : ''}`}>
+                                {dayObj?.dayNumber || ''}
+                            </div>
                             {dayObj && renderEvents(dayObj)}
                         </td>
                     ))}
@@ -88,6 +99,11 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
                 {lanes.map((lane, laneIndex) => {
                     const cells = [];
                     let column = 0;
+                    const isLastLane = laneIndex === lanes.length - 1;
+                    const laneRowClasses = [
+                        isLastLane ? 'month-week-end' : '',
+                        isLastLane && isLastWeek ? 'month-grid-bottom' : ''
+                    ].filter(Boolean).join(' ');
 
                     while (column < 7) {
                         const event = lane.find(
@@ -98,17 +114,17 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
                             const span = event.endColumn - event.startColumn;
 
                             cells.push(
-                                <td key={`event-${event.id}`} colSpan={span}
-                                    style={{ backgroundColor: event.displayColor }}
-                                    onClick={(e) => onEventClick(e, event)}>
-                                    {event.type} {event.name}
+                                <td key={`event-${event.id}`} className={`month-lane-cell ${isLastLane ? 'month-lane-cell-last' : ''}`} colSpan={span}>
+                                    <div className="month-event" style={{ backgroundColor: event.displayColor }} onClick={(e) => onEventClick(e, event)}>
+                                        {event.type} {event.name}
+                                    </div>
                                 </td>
                             );
 
                             column += span;
                         } else {
                             cells.push(
-                                <td key={`empty-${column}`}></td>
+                                <td key={`empty-${column}`} className={`month-lane-cell ${isLastLane ? 'month-lane-cell-last' : ''}`}></td>
                             );
 
                             column++;
@@ -116,7 +132,7 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
                     }
 
                     return (
-                        <tr key={`lane-${weekIndex}-${laneIndex}`}>
+                        <tr key={`lane-${weekIndex}-${laneIndex}`} className={laneRowClasses}>
                             {cells}
                         </tr>
                     );
@@ -126,19 +142,27 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
     };
 
     return (
-        <table>
-            <thead>
-            <tr>
+        <div>
+            <div className="month-weekdays">
                 {dayNames.map(day => (
-                    <th key={day}>{day}</th>
+                    <div key={day} className="month-weekday">{day}</div>
                 ))}
-            </tr>
-            </thead>
+            </div>
 
-            <tbody>
-                {weeks.map((week, weekIndex) => renderMonthWeek(week, weekIndex))}
-            </tbody>
-        </table>
+            <div className="month-grid">
+                <div className="month-grid-bg">
+                    {dayNames.map((day, index) => (
+                        <div key={day} className={`month-grid-col ${index >= 5 ? 'month-grid-col-weekend' : ''}`} />
+                    ))}
+                </div>
+
+                <table className="month-table">
+                    <tbody>
+                    {weeks.map((week, weekIndex) => renderMonthWeek(week, weekIndex))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     );
 }
 
