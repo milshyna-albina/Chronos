@@ -1,0 +1,129 @@
+.week-calendar {
+    display: flex;
+    flex-direction: column;
+}
+
+.week-header {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+}
+
+.week-header-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px;
+}
+
+.week-header-day::after {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 25px;
+    border-left: 2px solid var(--border-primary);
+}
+
+.week-header-day:last-child::after {
+    border-right: 2px solid var(--border-primary);
+}
+
+.week-header-day-name {
+    font-size: 15px;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+}
+
+.week-header-day-number {
+    font-size: 25px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.week-body {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+}
+
+.time-column {
+    display: flex;
+    flex-direction: column;
+}
+
+.time-slot {
+    height: 60px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding-right: 20px;
+    font-size: 15px;;
+    line-height: 1;
+    color: var(--text-primary);
+    transform: translateY(-7px);
+}
+
+.time-slot:first-child {
+    visibility: hidden;
+}
+
+.week-day-column {
+    position: relative;
+    background-color: var(--bg-weekday);
+    border-top: 2px solid var(--border-primary);
+    border-left: 2px solid var(--border-primary);
+}
+
+.week-day-column-weekend {
+    background-color: var(--bg-weekend);
+}
+
+.week-day-column:last-child {
+    border-right: 2px solid var(--border-primary);
+}
+
+.hour-slot {
+    height: 60px;
+    border-bottom: 2px solid var(--border-primary);
+    cursor: pointer;
+}
+
+.hour-slot:nth-child(24) {
+    border-bottom: none;
+}
+
+.week-day-column:nth-child(2) .hour-slot {
+    position: relative;
+}
+
+.week-day-column:nth-child(2) .hour-slot:not(:nth-child(24))::before {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    left: -15px;
+    bottom: -2px;
+    width: 15px;
+    border-bottom: 2px solid var(--border-primary);
+}
+
+.week-event {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 5px;
+    color: var(--bg-surface);
+    font-size: 13px;
+    text-align: center;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.week-event-title,
+.week-event-time {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

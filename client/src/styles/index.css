@@ -62,21 +62,3 @@ html, body {
   border-radius: 50%;
   object-fit: cover;
 }
-
-/* move to a separate file */
-.week-header, .week-body {
-  display: grid;
-  grid-template-columns: 60px repeat(7, 1fr);
-}
-
-.week-day-column {
-  position: relative;
-}
-
-.hour-slot, .time-slot {
-  height: 60px;
-}
-
-.week-event {
-  position: absolute;
-}

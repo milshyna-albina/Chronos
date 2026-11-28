@@ -137,7 +137,7 @@ function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHoliday
                                                 {cal.isDefault ? (
                                                     <span className="sidebar-checkbox sidebar-checkbox-static" style={{ backgroundColor: calColor, borderColor: calColor }}><span className="sidebar-check-icon"></span></span>
                                                 ) : (
-                                                    <button className="sidebar-checkbox" style={{ backgroundColor: isVisible ? calColor : 'var(--bg-surface)', borderColor: calColor }} onClick={() => handleToggleVisibility(cal.id, cal.isHidden)}>
+                                                    <button className="sidebar-checkbox" style={{ backgroundColor: calColor, borderColor: calColor }} onClick={() => handleToggleVisibility(cal.id, cal.isHidden)}>
                                                         {isVisible && <span className="sidebar-check-icon"></span>}
                                                     </button>
                                                 )}
@@ -217,7 +217,7 @@ function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHoliday
                         <ul className="sidebar-list">
                             <li className="sidebar-item-row">
                                 <div className="sidebar-item-main">
-                                    <button className="sidebar-checkbox" style={{ backgroundColor: showHolidays ? HOLIDAY_COLOR : 'var(--bg-surface)', borderColor: HOLIDAY_COLOR }} onClick={onToggleHolidays}>
+                                    <button className="sidebar-checkbox" style={{ backgroundColor: HOLIDAY_COLOR, borderColor: HOLIDAY_COLOR }} onClick={onToggleHolidays}>
                                         {showHolidays && <span className="sidebar-check-icon"></span>}
                                     </button>
                                     <span className="sidebar-item-name">Holidays</span>
@@ -232,7 +232,7 @@ function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHoliday
                                     <li key={cal.id} className="sidebar-item-block">
                                         <div className="sidebar-item-row">
                                             <div className="sidebar-item-main">
-                                                <button className="sidebar-checkbox" style={{ backgroundColor: isVisible ? calColor : 'var(--bg-surface)', borderColor: calColor }} onClick={() => handleToggleVisibility(cal.id, cal.myIsHidden)}>
+                                                <button className="sidebar-checkbox" style={{ backgroundColor: calColor, borderColor: calColor }} onClick={() => handleToggleVisibility(cal.id, cal.myIsHidden)}>
                                                     {isVisible && <span className="sidebar-check-icon"></span>}
                                                 </button>
                                                 <span className="sidebar-item-name sidebar-item-clickable" onClick={() => setViewingCalendar(cal)}>{cal.name}</span>

@@ -21,7 +21,7 @@
     display: inline-block;
     width: 17px;
     height: 17px;
-    background-image: url('../assets/plus.png');
+    background-image: url('../../assets/plus.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -200,7 +200,7 @@
     width: 13px;
     height: 13px;
     flex-shrink: 0;
-    background-image: url('../assets/check_mark.png');
+    background-image: url('../../assets/check_mark.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -232,19 +232,19 @@
 }
 
 .sidebar-icon-edit {
-    background-image: url('../assets/edit1.png');
+    background-image: url('../../assets/edit1.png');
 }
 
 .sidebar-icon-share {
-    background-image: url('../assets/share.png');
+    background-image: url('../../assets/share.png');
 }
 
 .sidebar-icon-manage-tags {
-    background-image: url('../assets/manage_tags.png');
+    background-image: url('../../assets/manage_tags.png');
 }
 
 .sidebar-icon-delete {
-    background-image: url('../assets/delete.png');
+    background-image: url('../../assets/delete.png');
 }
 
 .sidebar-members-list {
@@ -287,7 +287,7 @@
     appearance: none;
     padding: 2px 20px 2px 8px;
     background-color: var(--bg-surface);
-    background-image: url('../assets/arrow.png');
+    background-image: url('../../assets/arrow.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: right 2px center;
@@ -303,7 +303,7 @@
     height: 15px;
     border: none;
     background-color: transparent;
-    background-image: url('../assets/delete.png');
+    background-image: url('../../assets/delete.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;

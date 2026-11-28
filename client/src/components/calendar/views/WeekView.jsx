@@ -1,3 +1,5 @@
+import '../../../styles/calendar/week.css';
+
 function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEventClick }) {
     const formatEventTime = (startDateStr, endDateStr) => {
         const start = new Date(startDateStr);
@@ -13,11 +15,12 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
     return (
         <div className="week-calendar">
             <div className="week-header">
+                <div className="week-header-corner"></div>
 
                 {currentWeekDays.map((dayObj, index) => (
-                    <div key={index}>
-                        <div>{dayNames[index]}</div>
-                        <div>{dayObj.dayNumber}</div>
+                    <div key={index} className="week-header-day">
+                        <div className="week-header-day-name">{dayNames[index]}</div>
+                        <div className="week-header-day-number">{dayObj.dayNumber}</div>
                     </div>
                 ))}
             </div>
@@ -42,7 +45,8 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
 
                     const positionedEvents = [];
 
-                    dayEvents.sort((a, b) => new Date(a.startDate) - new Date(b.startDate)).forEach(event => {
+                    dayEvents.sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
+                        .forEach(event => {
                             const eventStart = new Date(event.startDate);
                             const eventEnd = new Date(event.endDate);
                             const actualStart = eventStart < dayStart ? dayStart : eventStart;
@@ -80,7 +84,7 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
                     });
 
                     return (
-                        <div className="week-day-column" key={index} onClick={() => onDayClick(dayObj)}>
+                        <div className={`week-day-column ${index >= 5 ? 'week-day-column-weekend' : ''}`} key={index} onClick={() => onDayClick(dayObj)}>
                             {Array.from({ length: 24 }, (_, hour) => (
                                 <div className="hour-slot" key={hour}></div>
                             ))}
@@ -93,14 +97,14 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
                                     <div className="week-event" key={event.id}
                                         style={{
                                             top: `${event.startMinutes}px`,
-                                            height: `${Math.max(event.durationMinutes, 20)}px`,
-                                            left: `${left}%`,
-                                            width: `${width}%`,
+                                            height: `${Math.max(event.durationMinutes - 2, 18)}px`,
+                                            left: `calc(${left}% + 2px)`,
+                                            width: `calc(${width}% - 4px)`,
                                             backgroundColor: event.displayColor
                                         }}
                                         onClick={(e) => {e.stopPropagation();onEventClick(e, event);}}>
-                                        {event.name}
-                                        <div>
+                                        <div className="week-event-title">{event.name}</div>
+                                        <div className="week-event-time">
                                             {formatEventTime(event.startDate, event.endDate)}
                                         </div>
                                     </div>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext.js';
 import CalendarGrid from '../../components/calendar/CalendarGrid.jsx';
 import TagForm from '../../components/tag/TagForm.jsx';
-import '../../styles/header.css';
+import '../../styles/calendar/header.css';
 
 function CalendarPage() {
     const { logout, user } = useAuthContext();

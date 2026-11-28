@@ -11,7 +11,7 @@ import {monthNames, dayNames, getWeekNumber, getFetchDates, generateMonthGrid, g
 import {CALENDAR_COLOR} from "../../utils/colors.js";
 import { getHolidays } from '../../services/holidayService.js';
 import { getTags } from '../../services/tagService.js';
-import '../../styles/sidebar.css';
+import '../../styles/calendar/sidebar.css';
 
 const prepareEvent = (event, calendar, permissions) => ({
     ...event,
@@ -427,7 +427,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                                                 return (
                                                     <li key={tag.id} className="sidebar-item-row">
                                                         <div className="sidebar-item-main">
-                                                            <button className="sidebar-checkbox" style={{ backgroundColor: isChecked ? tag.color : 'var(--bg-surface)', borderColor: tag.color }} onClick={() => handleTagToggle(tag.id)}>
+                                                            <button className="sidebar-checkbox" style={{ backgroundColor: tag.color, borderColor: tag.color }} onClick={() => handleTagToggle(tag.id)}>
                                                                 {isChecked && <span className="sidebar-check-icon"></span>}
                                                             </button>
                                                             <span className="sidebar-item-name">{tag.name}</span>

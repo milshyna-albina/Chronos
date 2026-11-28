@@ -20,7 +20,7 @@
     width: 25px;
     height: 25px;
     background-color: transparent;
-    background-image: url('../assets/menu.png');
+    background-image: url('../../assets/menu.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -33,7 +33,7 @@
     display: inline-block;
     width: 70px;
     height: 70px;
-    background-image: url('../assets/logo.png');
+    background-image: url('../../assets/logo.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -43,7 +43,7 @@
     display: inline-block;
     width: 130px;
     height: 50px;
-    background-image: url('../assets/chronos.png');
+    background-image: url('../../assets/chronos.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: left center;
@@ -112,7 +112,7 @@
     display: inline-block;
     width: 35px;
     height: 35px;
-    background-image: url('../assets/search.png');
+    background-image: url('../../assets/search.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -184,7 +184,7 @@
     appearance: none;
     padding: 10px 40px 10px 20px;
     background-color: var(--bg-surface);
-    background-image: url('../assets/arrow.png');
+    background-image: url('../../assets/arrow.png');
     background-repeat: no-repeat;
     background-position: right 15px center;
     background-size: 20px 20px;
@@ -266,13 +266,13 @@
 }
 
 .calendar-user-menu-icon-profile {
-    background-image: url('../assets/edit.png'); /* change */
+    background-image: url('../../assets/edit.png'); /* change */
 }
 
 .calendar-user-menu-icon-edit {
-    background-image: url('../assets/edit.png');
+    background-image: url('../../assets/edit.png');
 }
 
 .calendar-user-menu-icon-logout {
-    background-image: url('../assets/logout.png');
+    background-image: url('../../assets/logout.png');
 }
