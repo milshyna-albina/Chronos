@@ -3,7 +3,7 @@ import { getAvatarUrl } from '../../utils/avatar.js';
 import EventSearch from '../event/EventSearch.jsx';
 import '../../styles/header.css';
 
-function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onViewModeChange, onSelectEvent, onViewProfile, onProfileClick, onLogout }) {
+function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onViewModeChange, onSelectEvent, onViewProfile, onProfileClick, onLogout, onToggleSidebar }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const userMenuRef = useRef(null);
 
@@ -22,7 +22,7 @@ function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onView
     return (
         <header className="calendar-header">
             <div className="calendar-header-left">
-                <span className="calendar-header-menu"></span>
+                <button className="calendar-header-menu" onClick={onToggleSidebar} />
                 <span className="calendar-header-logo"></span>
                 <span className="calendar-header-brand"></span>
             </div>

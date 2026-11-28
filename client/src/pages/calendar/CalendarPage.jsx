@@ -19,12 +19,11 @@ function CalendarPage() {
                 onViewProfile={() => user?.id && navigate(`/users/${user.id}`)}
                 onProfileClick={() => navigate('/profile')}
                 onLogout={logout}
+                onOpenTagForm={() => setShowTagForm(true)}
             />
-            <br/>
-            {showTagForm ? (
+
+            {showTagForm && (
                 <TagForm onClose={() => setShowTagForm(false)} />
-            ) : (
-                <button onClick={() => setShowTagForm(true)}>Tags</button>
             )}
         </div>
     );

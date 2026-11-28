@@ -1,0 +1,314 @@
+.calendar-sidebar {
+    width: 300px;
+}
+
+.sidebar-create-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    margin: 20px 0;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-primary);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.sidebar-create-plus {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    background-image: url('../assets/plus.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.mini-calendar {
+    margin-bottom: 20px;
+}
+
+.mini-calendar-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding: 0 5px;
+}
+
+.mini-calendar-title {
+    font-size: 15px;
+    color: var(--text-primary);
+}
+
+.mini-calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mini-calendar-arrow {
+    background-color: transparent;
+    border: none;
+    padding: 0 5px;
+    color: var(--text-primary);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.mini-calendar-card {
+    background-color: var(--bg-surface);
+    border-radius: 15px;
+    padding: 10px;
+}
+
+.mini-calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.mini-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 4px;
+    justify-items: center;
+}
+
+.mini-calendar-day {
+    width: 25px;
+    height: 25px;
+    border: none;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.mini-calendar-day-outside {
+    color: var(--text-secondary);
+    opacity: 0.5;
+}
+
+.mini-calendar-day-active {
+    background-color: var(--border-primary);
+    color: var(--bg-surface);
+}
+
+.sidebar-section {
+    margin-bottom: 15px;
+}
+
+.sidebar-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5px;
+    margin-bottom: 10px;
+}
+
+.sidebar-section-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.sidebar-section-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.sidebar-header-btn {
+    background-color: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+
+
+.sidebar-arrow {
+    display: inline-block;
+    font-size: 14px;
+}
+
+.sidebar-arrow-down {
+    transform: rotate(180deg);
+}
+
+.sidebar-card {
+    background-color: var(--bg-surface);
+    border-radius: 14px;
+    padding: 10px;
+}
+
+.sidebar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-item-block {
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sidebar-item-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-checkbox {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1px solid var(--border-primary);
+    background-color: var(--bg-surface);
+    color: var(--bg-surface);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.sidebar-check-icon {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    background-image: url('../assets/check_mark.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.sidebar-item-name {
+    font-size: 13px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.sidebar-icon-btn {
+    width: 17px;
+    height: 17px;
+    border: none;
+    background-color: transparent;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+}
+
+.sidebar-icon-edit {
+    background-image: url('../assets/edit1.png');
+}
+
+.sidebar-icon-share {
+    background-image: url('../assets/share.png');
+}
+
+.sidebar-icon-manage-tags {
+    background-image: url('../assets/manage_tags.png');
+}
+
+.sidebar-icon-delete {
+    background-image: url('../assets/delete.png');
+}
+
+.sidebar-members-list {
+    list-style-type: disc;
+    margin: 4px 0 0 0;
+    padding-left: 34px;
+    color: var(--text-primary);
+}
+
+.sidebar-member-row {
+    font-size: 13px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.sidebar-member-row:last-child {
+    margin-bottom: 0;
+}
+
+.sidebar-member-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.sidebar-member-name {
+    font-size: 13px;
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.sidebar-item-role {
+    font-size: 12px;
+    color: var(--text-primary);
+    margin-left: -7px;
+}
+
+.sidebar-member-select {
+    appearance: none;
+    padding: 2px 20px 2px 8px;
+    background-color: var(--bg-surface);
+    background-image: url('../assets/arrow.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    border: 1px solid var(--border-primary);
+    border-radius: 7px;
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.sidebar-member-remove {
+    width: 15px;
+    height: 15px;
+    border: none;
+    background-color: transparent;
+    background-image: url('../assets/delete.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+}
+
+.sidebar-empty-text {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}

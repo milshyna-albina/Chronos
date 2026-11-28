@@ -11,6 +11,7 @@ import {monthNames, dayNames, getWeekNumber, getFetchDates, generateMonthGrid, g
 import {CALENDAR_COLOR} from "../../utils/colors.js";
 import { getHolidays } from '../../services/holidayService.js';
 import { getTags } from '../../services/tagService.js';
+import '../../styles/sidebar.css';
 
 const prepareEvent = (event, calendar, permissions) => ({
     ...event,
@@ -24,7 +25,7 @@ const prepareEvent = (event, calendar, permissions) => ({
 const getEventPermissions = (event, calendars, user) => {
     const userId = String(user?.id);
     const calendarId = String(
-        event.calendarId?.id || event.calendarId?._id || event.calendarId
+        event.calendarId?.id || event.calendarId
     );
     const isOwned = calendars.owned.some(c => String(c.id) === calendarId);
     if (isOwned) {
@@ -51,7 +52,7 @@ const getEventPermissions = (event, calendars, user) => {
     };
 };
 
-function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileClick, onLogout }) {
+function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileClick, onLogout, onOpenTagForm }) {
     const { user } = useAuthContext();
     const [currentDate, setCurrentDate] = useState(new Date());
     const [calendars, setCalendars] = useState({ owned: [], shared: [], invitedEvents: [] });
@@ -66,6 +67,10 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     const [holidays, setHolidays] = useState([]);
     const [selectedTagIds, setSelectedTagIds] = useState([]);
     const [tags, setTags] = useState([]);
+    const [miniCalDate, setMiniCalDate] = useState(new Date());
+    const [showHolidays, setShowHolidays] = useState(true);
+    const [isCategoriesOpen, setIsCategoriesOpen] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
     const fetchCalendarData = useCallback(() => {
         const current = new Date(currentTimestamp);
@@ -145,26 +150,32 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     }, [selectedDate, editingEvent]);
 
     const handlePrev = () => {
+        let nextDate;
         if (viewMode === 'week') {
-            setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - 7));
+            nextDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - 7);
         } else if (viewMode === 'year') {
-            setCurrentDate(new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), 1));
+            nextDate = new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), 1);
         } else {
-            setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+            nextDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
         }
+        setCurrentDate(nextDate);
+        setMiniCalDate(nextDate);
         setSelectedDate(null);
         setViewingEvent(null);
         setEditingEvent(null);
     };
 
     const handleNext = () => {
+        let nextDate;
         if (viewMode === 'week') {
-            setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 7));
+            nextDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 7);
         } else if (viewMode === 'year') {
-            setCurrentDate(new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), 1));
+            nextDate = new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), 1);
         } else {
-            setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+            nextDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
         }
+        setCurrentDate(nextDate);
+        setMiniCalDate(nextDate);
         setSelectedDate(null);
         setViewingEvent(null);
         setEditingEvent(null);
@@ -172,6 +183,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
 
     const handleToday = () => {
         setCurrentDate(new Date());
+        setMiniCalDate(new Date());
         setSelectedDate(null);
         setViewingEvent(null);
         setEditingEvent(null);
@@ -200,6 +212,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     const handleMonthSelect = (monthIndex) => {
         setViewMode('month');
         setCurrentDate(new Date(getYear, monthIndex, 1));
+        setMiniCalDate(new Date(getYear, monthIndex, 1));
     };
 
     const handleDeleteEvent = async (calendarId, eventId, deleteData) => {
@@ -223,6 +236,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
 
     const weeks = generateMonthGrid(currentDate);
     const currentWeekDays = generateWeekGrid(currentDate);
+    const miniMonthDays = generateMonthGrid(miniCalDate).flat();
 
     const ownedEvents = calendars.owned.flatMap(calendar => {
         if (calendar.isHidden) return [];
@@ -302,7 +316,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
 
     const availableTags = Array.from(availableTagsMap.values());
 
-    const allEvents = [...userEvents, ...holidayEvents];
+    const allEvents = showHolidays ? [...userEvents, ...holidayEvents] : [...userEvents];
 
     const filteredEvents = selectedTagIds.length === 0
         ? allEvents
@@ -319,6 +333,12 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         });
     };
 
+    const isSameDay = (a, b) => (
+        a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate()
+    );
+
     return (
         <div>
             <CalendarHeader
@@ -333,74 +353,150 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                 onViewProfile={onViewProfile}
                 onProfileClick={onProfileClick}
                 onLogout={onLogout}
+                onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
             />
 
-            {error && <p>{error}</p>}
+            <div className="calendar-layout">
+                {isSidebarOpen && (
+                    <aside className="calendar-sidebar">
+                        <button className="sidebar-create-btn" onClick={() => { setViewingEvent(null); setEditingEvent(null); setSelectedDate(new Date()); }}>
+                            <span className="sidebar-create-plus"></span>
+                            <span>Create Event</span>
+                        </button>
 
-            <CalendarList
-                calendars={calendars}
-                user={user}
-                onUpdate={fetchCalendarData}
-            />
+                        <div className="mini-calendar">
+                            <div className="mini-calendar-header">
+                                <span className="mini-calendar-title">{monthNames[miniCalDate.getMonth()]} {miniCalDate.getFullYear()}</span>
+                                <div className="mini-calendar-nav">
+                                    <button className="mini-calendar-arrow" onClick={() => setMiniCalDate(new Date(miniCalDate.getFullYear(), miniCalDate.getMonth() - 1, 1))}>&lt;</button>
+                                    <button className="mini-calendar-arrow" onClick={() => setMiniCalDate(new Date(miniCalDate.getFullYear(), miniCalDate.getMonth() + 1, 1))}>&gt;</button>
+                                </div>
+                            </div>
 
-            {(availableTags.length > 0 || selectedTagIds.length > 0) && (
-                <div>
-                    <span>Filter by tags: </span>
-                    {availableTags.map(tag => (
-                        <label key={tag.id}>
-                            <input type="checkbox" checked={selectedTagIds.includes(tag.id)} onChange={() => handleTagToggle(tag.id)}/>
-                            <span style={{backgroundColor: tag.color }}>{tag.name}</span>
-                        </label>
-                    ))}
-                </div>
-            )}
+                            <div className="mini-calendar-card">
+                                <div className="mini-calendar-weekdays">
+                                    {dayNames.map(day => (
+                                        <span key={day}>{day}</span>
+                                    ))}
+                                </div>
+                                <div className="mini-calendar-days">
+                                    {miniMonthDays.map((cell, index) => {
+                                        const active = isSameDay(cell.fullDate, currentDate);
+                                        const classes = [
+                                            'mini-calendar-day',
+                                            cell.isOutside ? 'mini-calendar-day-outside' : '',
+                                            active ? 'mini-calendar-day-active' : ''
+                                        ].filter(Boolean).join(' ');
 
-            <CalendarView
-                viewMode={viewMode}
-                weeks={weeks}
-                dayNames={dayNames}
-                monthNames={monthNames}
-                getYear={getYear}
-                getEventsForDay={getEventsForDay}
-                currentWeekDays={currentWeekDays}
-                getWeekNumber={getWeekNumber}
-                onDayClick={handleDayClick}
-                onEventClick={handleEventClick}
-                onMonthSelect={handleMonthSelect}
-            />
+                                        return (
+                                            <button key={index} className={classes} onClick={() => { setCurrentDate(cell.fullDate); setMiniCalDate(cell.fullDate); }}>
+                                                {cell.dayNumber}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
 
-            {(selectedDate || editingEvent) ? (
-                <EventForm
-                    selectedDate={selectedDate}
-                    eventToEdit={editingEvent}
-                    calendars={calendars}
-                    user={user}
-                    onSuccess={() => {
-                        setSelectedDate(null);
-                        setEditingEvent(null);
-                        void fetchCalendarData();
-                    }}
-                    onCancel={() => {
-                        setSelectedDate(null);
-                        setEditingEvent(null);
-                    }}
-                />
-            ) : (
-                <button onClick={() => setSelectedDate(new Date())}>Create event</button>
-            )}
+                        <CalendarList
+                            calendars={calendars}
+                            user={user}
+                            onUpdate={fetchCalendarData}
+                            showHolidays={showHolidays}
+                            onToggleHolidays={() => setShowHolidays(prev => !prev)}
+                        />
 
-            {viewingEvent && (
-                <EventDetails
-                    event={viewingEvent}
-                    onClose={() => setViewingEvent(null)}
-                    onEdit={(ev) => {
-                        setEditingEvent(ev);
-                        setViewingEvent(null);
-                    }}
-                    onDelete={handleDeleteEvent}
-                    onUpdate={fetchCalendarData}
-                />
-            )}
+                        <div className="sidebar-section">
+                            <div className="sidebar-section-header">
+                                <h3 className="sidebar-section-title">Categories</h3>
+                                <div className="sidebar-section-controls">
+                                    <button className="sidebar-header-btn" onClick={onOpenTagForm}>+</button>
+                                    <button className="sidebar-icon-btn sidebar-icon-manage-tags" onClick={onOpenTagForm} />
+                                    <button className="sidebar-header-btn" onClick={() => setIsCategoriesOpen(prev => !prev)}>
+                                        <span className={`sidebar-arrow ${isCategoriesOpen ? '' : 'sidebar-arrow-down'}`}>^</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {isCategoriesOpen && (
+                                <div className="sidebar-card">
+                                    {availableTags.length > 0 ? (
+                                        <ul className="sidebar-list">
+                                            {availableTags.map(tag => {
+                                                const isChecked = selectedTagIds.includes(tag.id);
+                                                return (
+                                                    <li key={tag.id} className="sidebar-item-row">
+                                                        <div className="sidebar-item-main">
+                                                            <button className="sidebar-checkbox" style={{ backgroundColor: isChecked ? tag.color : 'var(--bg-surface)', borderColor: tag.color }} onClick={() => handleTagToggle(tag.id)}>
+                                                                {isChecked && <span className="sidebar-check-icon"></span>}
+                                                            </button>
+                                                            <span className="sidebar-item-name">{tag.name}</span>
+                                                        </div>
+                                                        <div className="sidebar-item-actions">
+                                                            <button className="sidebar-icon-btn sidebar-icon-edit" onClick={onOpenTagForm} />
+                                                        </div>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    ) : (
+                                        <p className="sidebar-empty-text">No categories</p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </aside>
+                )}
+
+                <main className="calendar-main">
+                    {error && <p>{error}</p>}
+
+                    <CalendarView
+                        viewMode={viewMode}
+                        weeks={weeks}
+                        dayNames={dayNames}
+                        monthNames={monthNames}
+                        getYear={getYear}
+                        getEventsForDay={getEventsForDay}
+                        currentWeekDays={currentWeekDays}
+                        getWeekNumber={getWeekNumber}
+                        onDayClick={handleDayClick}
+                        onEventClick={handleEventClick}
+                        onMonthSelect={handleMonthSelect}
+                    />
+
+                    {(selectedDate || editingEvent) && (
+                        <EventForm
+                            selectedDate={selectedDate}
+                            eventToEdit={editingEvent}
+                            calendars={calendars}
+                            user={user}
+                            onSuccess={() => {
+                                setSelectedDate(null);
+                                setEditingEvent(null);
+                                void fetchCalendarData();
+                            }}
+                            onCancel={() => {
+                                setSelectedDate(null);
+                                setEditingEvent(null);
+                            }}
+                        />
+                    )}
+
+                    {viewingEvent && (
+                        <EventDetails
+                            event={viewingEvent}
+                            onClose={() => setViewingEvent(null)}
+                            onEdit={(ev) => {
+                                setEditingEvent(ev);
+                                setViewingEvent(null);
+                            }}
+                            onDelete={handleDeleteEvent}
+                            onUpdate={fetchCalendarData}
+                        />
+                    )}
+                </main>
+            </div>
         </div>
     );
 }

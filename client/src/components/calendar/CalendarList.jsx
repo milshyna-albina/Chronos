@@ -3,12 +3,15 @@ import {createCalendar, deleteCalendar, toggleCalendarVisibility, removeSharedMe
 import CalendarForm from './CalendarForm.jsx';
 import ShareForm from '../ShareForm.jsx';
 import CalendarDetails from './CalendarDetails.jsx';
+import { CALENDAR_COLOR, HOLIDAY_COLOR } from '../../utils/colors.js';
 
-function CalendarList({ calendars, user, onUpdate }) {
+function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHolidays }) {
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [shareCalendarObj, setShareCalendarObj] = useState(null);
     const [editingCalendar, setEditingCalendar] = useState(null);
     const [viewingCalendar, setViewingCalendar] = useState(null);
+    const [isMyCalendarsOpen, setIsMyCalendarsOpen] = useState(true);
+    const [isOtherCalendarsOpen, setIsOtherCalendarsOpen] = useState(true);
     const [error, setError] = useState('');
 
     const handleCreateCalendar = async (calendarData) => {
@@ -102,107 +105,162 @@ function CalendarList({ calendars, user, onUpdate }) {
 
     return (
         <div>
-            <h3>My calendars</h3>
+            <div className="sidebar-section">
+                <div className="sidebar-section-header">
+                    <h3 className="sidebar-section-title">My calendars</h3>
+                    <div className="sidebar-section-controls">
+                        <button className="sidebar-header-btn" onClick={() => setShowCreateForm(prev => !prev)}>+</button>
+                        <button className="sidebar-header-btn" onClick={() => setIsMyCalendarsOpen(prev => !prev)}>
+                            <span className={`sidebar-arrow ${isMyCalendarsOpen ? '' : 'sidebar-arrow-down'}`}>^</span>
+                        </button>
+                    </div>
+                </div>
 
-            {showCreateForm ? (
-                <CalendarForm
-                    onSubmit={handleCreateCalendar}
-                    onCancel={() => setShowCreateForm(false)}
-                />
-            ) : (
-                <button onClick={() => setShowCreateForm(true)}>Create calendar</button>
-            )}
+                {showCreateForm && (
+                    <CalendarForm
+                        onSubmit={handleCreateCalendar}
+                        onCancel={() => setShowCreateForm(false)}
+                    />
+                )}
 
-            <ul>
-                {calendars.owned.map(cal => (
-                    <li key={cal.id}>
-                        {cal.name} {cal.isDefault ? '(default)' : ''}
-                        <button type="button" onClick={() => setViewingCalendar(cal)}>Details</button>
-                        <button type="button" onClick={() => startEditing(cal)}>Edit</button>
+                {isMyCalendarsOpen && (
+                    <div className="sidebar-card">
+                        <ul className="sidebar-list">
+                            {calendars.owned.map(cal => {
+                                const calColor = cal.color || CALENDAR_COLOR;
+                                const isVisible = !cal.isHidden;
 
-                        {!cal.isDefault && (
-                            <button type="button" onClick={() => handleToggleVisibility(cal.id, cal.isHidden)}>{cal.isHidden ? 'Show' : 'Hide'}</button>
-                        )}
+                                return (
+                                    <li key={cal.id} className="sidebar-item-block">
+                                        <div className="sidebar-item-row">
+                                            <div className="sidebar-item-main">
+                                                {cal.isDefault ? (
+                                                    <span className="sidebar-checkbox sidebar-checkbox-static" style={{ backgroundColor: calColor, borderColor: calColor }}><span className="sidebar-check-icon"></span></span>
+                                                ) : (
+                                                    <button className="sidebar-checkbox" style={{ backgroundColor: isVisible ? calColor : 'var(--bg-surface)', borderColor: calColor }} onClick={() => handleToggleVisibility(cal.id, cal.isHidden)}>
+                                                        {isVisible && <span className="sidebar-check-icon"></span>}
+                                                    </button>
+                                                )}
+                                                <span className="sidebar-item-name sidebar-item-clickable" onClick={() => setViewingCalendar(cal)}>{cal.name}</span>
+                                            </div>
 
-                        <button type="button" onClick={() => setShareCalendarObj(cal)}>Share</button>
+                                            <div className="sidebar-item-actions">
+                                                <button className="sidebar-icon-btn sidebar-icon-edit" title="Edit" onClick={() => startEditing(cal)} />
+                                                <button className="sidebar-icon-btn sidebar-icon-share" title="Share" onClick={() => setShareCalendarObj(cal)} />
+                                                {!cal.isDefault && (
+                                                    <button className="sidebar-icon-btn sidebar-icon-delete" title="Delete" onClick={() => handleDeleteCalendar(cal.id)} />
+                                                )}
+                                            </div>
+                                        </div>
 
-                        {!cal.isDefault && (
-                            <button type="button" onClick={() => handleDeleteCalendar(cal.id)}>Delete</button>
-                        )}
+                                        {editingCalendar?.id === cal.id && (
+                                            <CalendarForm
+                                                key={cal.id}
+                                                calendar={cal}
+                                                onSubmit={handleUpdateCalendar}
+                                                onCancel={() => setEditingCalendar(null)}
+                                            />
+                                        )}
 
-                        {editingCalendar?.id === cal.id && (
-                            <CalendarForm
-                                key={cal.id}
-                                calendar={cal}
-                                onSubmit={handleUpdateCalendar}
-                                onCancel={() => setEditingCalendar(null)}
-                            />
-                        )}
+                                        {cal.sharedWith?.length > 0 && (
+                                            <ul className="sidebar-members-list">
+                                                {cal.sharedWith.map(member => {
+                                                    const memberObj = member.user;
+                                                    const displayId = memberObj?.id || memberObj;
 
-                        {cal.sharedWith?.length > 0 && (
-                            <ul>
-                                {cal.sharedWith.map(member => {
-                                    const memberObj = member.user;
-                                    const displayId = memberObj?.id || memberObj;
+                                                    return (
+                                                        <li key={displayId} className="sidebar-member-row">
+                                                            <div className="sidebar-member-content">
+                                                                <span className="sidebar-member-name">{getMemberName(member)} {member.status === 'pending' && '(pending)'}</span>
 
-                                    return (
-                                        <li key={displayId}>
-                                            {getMemberName(member)} {member.status === 'pending' && '(pending)'}
+                                                                <select className="sidebar-member-select" value={member.role} onChange={(e) => handleRoleChange(cal.id, displayId, e.target.value)}>
+                                                                    <option value="viewer">Viewer</option>
+                                                                    <option value="editor">Editor</option>
+                                                                </select>
 
-                                            <select value={member.role} onChange={(e) => handleRoleChange(cal.id, displayId, e.target.value)}>
-                                                <option value="viewer">Viewer</option>
-                                                <option value="editor">Editor</option>
-                                            </select>
+                                                                <button className="sidebar-member-remove" title="Remove" onClick={() => handleRemoveMember(cal.id, displayId)} />
+                                                            </div>
+                                                        </li>
+                                                    );
+                                                })}
+                                            </ul>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                )}
 
-                                            <button type="button" onClick={() => handleRemoveMember(cal.id, displayId)}>Remove</button>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                    </li>
-                ))}
-            </ul>
+                {shareCalendarObj && (
+                    <ShareForm
+                        type="calendar"
+                        calendar={shareCalendarObj}
+                        onUpdate={onUpdate}
+                        onCancel={() => setShareCalendarObj(null)}
+                    />
+                )}
+            </div>
 
-            {shareCalendarObj && (
-                <ShareForm
-                    type="calendar"
-                    calendar={shareCalendarObj}
-                    onUpdate={onUpdate}
-                    onCancel={() => setShareCalendarObj(null)}
-                />
-            )}
+            <div className="sidebar-section">
+                <div className="sidebar-section-header">
+                    <h3 className="sidebar-section-title">Other calendars</h3>
+                    <div className="sidebar-section-controls">
+                        <button className="sidebar-header-btn" onClick={() => setIsOtherCalendarsOpen(prev => !prev)}>
+                            <span className={`sidebar-arrow ${isOtherCalendarsOpen ? '' : 'sidebar-arrow-down'}`}>^</span>
+                        </button>
+                    </div>
+                </div>
 
-            <h3>Shared</h3>
-            {acceptedShared.length > 0 ? (
-                <ul>
-                    {acceptedShared.map(cal => (
-                        <li key={cal.id}>
-                            {cal.name} ({cal.myRole})
-                            <button type="button" onClick={() => setViewingCalendar(cal)}>Details</button>
+                {isOtherCalendarsOpen && (
+                    <div className="sidebar-card">
+                        <ul className="sidebar-list">
+                            <li className="sidebar-item-row">
+                                <div className="sidebar-item-main">
+                                    <button className="sidebar-checkbox" style={{ backgroundColor: showHolidays ? HOLIDAY_COLOR : 'var(--bg-surface)', borderColor: HOLIDAY_COLOR }} onClick={onToggleHolidays}>
+                                        {showHolidays && <span className="sidebar-check-icon"></span>}
+                                    </button>
+                                    <span className="sidebar-item-name">Holidays</span>
+                                </div>
+                            </li>
 
-                            {cal.isEditor && (
-                                <button type="button" onClick={() => startEditing(cal)}>Edit</button>
-                            )}
+                            {acceptedShared.map(cal => {
+                                const calColor = cal.color || CALENDAR_COLOR;
+                                const isVisible = !cal.myIsHidden;
 
-                            <button type="button" onClick={() => handleToggleVisibility(cal.id, cal.myIsHidden)}>
-                                {cal.myIsHidden ? 'Show' : 'Hide'}
-                            </button>
+                                return (
+                                    <li key={cal.id} className="sidebar-item-block">
+                                        <div className="sidebar-item-row">
+                                            <div className="sidebar-item-main">
+                                                <button className="sidebar-checkbox" style={{ backgroundColor: isVisible ? calColor : 'var(--bg-surface)', borderColor: calColor }} onClick={() => handleToggleVisibility(cal.id, cal.myIsHidden)}>
+                                                    {isVisible && <span className="sidebar-check-icon"></span>}
+                                                </button>
+                                                <span className="sidebar-item-name sidebar-item-clickable" onClick={() => setViewingCalendar(cal)}>{cal.name}</span>
+                                                {cal.myRole && <span className="sidebar-item-role">({cal.myRole})</span>}
+                                            </div>
 
-                            {editingCalendar?.id === cal.id && cal.isEditor && (
-                                <CalendarForm
-                                    key={cal.id}
-                                    calendar={cal}
-                                    onSubmit={handleUpdateCalendar}
-                                    onCancel={() => setEditingCalendar(null)}
-                                />
-                            )}
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p>No calendars have been shared with you.</p>
-            )}
+                                            <div className="sidebar-item-actions">
+                                                {cal.isEditor && (
+                                                    <button className="sidebar-icon-btn sidebar-icon-edit" title="Edit" onClick={() => startEditing(cal)} />
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {editingCalendar?.id === cal.id && cal.isEditor && (
+                                            <CalendarForm
+                                                key={cal.id}
+                                                calendar={cal}
+                                                onSubmit={handleUpdateCalendar}
+                                                onCancel={() => setEditingCalendar(null)}
+                                            />
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                )}
+            </div>
 
             {viewingCalendar && (
                 <CalendarDetails

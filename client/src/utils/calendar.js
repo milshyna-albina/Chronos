@@ -46,14 +46,16 @@ export const generateMonthGrid = (currentDate) => {
     for (let i = startDay - 1; i >= 0; i--) {
         days.push({
             dayNumber: prevMonthDays - i,
-            fullDate: new Date(getYear, getMonth - 1, prevMonthDays - i)
+            fullDate: new Date(getYear, getMonth - 1, prevMonthDays - i),
+            isOutside: true
         });
     }
 
     for (let i = 1; i <= daysInMonth; i++) {
         days.push({
             dayNumber: i,
-            fullDate: new Date(getYear, getMonth, i)
+            fullDate: new Date(getYear, getMonth, i),
+            isOutside: false
         });
     }
 
@@ -61,7 +63,8 @@ export const generateMonthGrid = (currentDate) => {
     for (let i = 1; i <= remainingCells; i++) {
         days.push({
             dayNumber: i,
-            fullDate: new Date(getYear, getMonth + 1, i)
+            fullDate: new Date(getYear, getMonth + 1, i),
+            isOutside: true
         });
     }
 
