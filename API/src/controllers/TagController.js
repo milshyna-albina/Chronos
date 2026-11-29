@@ -1,4 +1,5 @@
 const Tag = require('../models/Tag');
+const Event = require('../models/Event');
 const { isColorValid, isTagValid } = require('../utils/validator');
 
 class TagController {
@@ -136,6 +137,43 @@ class TagController {
       });
     } catch (error) {
       console.error('[TagController.updateTag]:', error.message);
+      res.status(500).json({
+        message: 'Internal server error.'
+      });
+    }
+  }
+
+  async deleteTag(req, res) {
+    try {
+      const { tag_id } = req.params;
+
+      const tag = await Tag.findById(tag_id);
+      if (!tag) {
+        return res.status(404).json({
+          message: 'Tag not found.'
+        });
+      }
+
+      if (tag.userId.toString() !== req.user.id.toString()) {
+        return res.status(403).json({
+          message: 'You do not have permission to delete this tag.'
+        });
+      }
+
+      await Promise.all([
+        tag.deleteOne(),
+        Event.updateMany(
+          { tags: tag._id },
+          { $pull: { tags: tag._id } }
+        )
+      ]);
+
+      res.status(200).json({
+        message: 'Tag deleted successfully.',
+        tagId: tag._id.toString()
+      });
+    } catch (error) {
+      console.error('[TagController.deleteTag]:', error.message);
       res.status(500).json({
         message: 'Internal server error.'
       });
