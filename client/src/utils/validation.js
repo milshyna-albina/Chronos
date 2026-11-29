@@ -34,24 +34,29 @@ export const validateRegistrationForm = (login, email, password, passwordConfirm
     return validatePassword(password, passwordConfirmation);
 };
 
+const validateName = (name, fieldName) => {
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+        return `${fieldName} is required.`;
+    }
+
+    if (trimmedName.length > 50) {
+        return 'Name must be 1–50 characters long.';
+    }
+
+    return '';
+};
+
 export const validateCalendarForm = (name, description, color) => {
     const errors = {
-        name: '',
+        name: validateName(name, 'Calendar name'),
         description: '',
         color: '',
         general: ''
     };
 
-    const trimmedName = name.trim();
-    const trimmedDescription = description.trim();
-
-    if (!trimmedName) {
-        errors.name = 'Calendar name is required.';
-    } else if (trimmedName.length > 50) {
-        errors.name = 'Calendar name must be 1–50 characters long.';
-    }
-
-    if (trimmedDescription.length > 500) {
+    if (description.trim().length > 500) {
         errors.description = 'Description must be at most 500 characters.';
     }
 
@@ -60,5 +65,20 @@ export const validateCalendarForm = (name, description, color) => {
     }
 
     const isValid = !errors.name && !errors.description && !errors.color;
+    return { errors, isValid };
+};
+
+export const validateTagForm = (name, color) => {
+    const errors = {
+        name: validateName(name, 'Category name'),
+        color: '',
+        general: ''
+    };
+
+    if (!isValidHexColor(color)) {
+        errors.color = 'Invalid color format.';
+    }
+
+    const isValid = !errors.name && !errors.color;
     return { errors, isValid };
 };

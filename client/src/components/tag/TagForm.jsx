@@ -1,74 +1,98 @@
-import { useState, useEffect, useCallback } from 'react';
-import { getTags, createTag, updateTag } from '../../services/tagService.js';
-import {TAG_COLOR} from "../../utils/colors.js";
+import { useState } from 'react';
+import { TAG_COLOR, TAG_PRESET_COLORS } from '../../utils/colors.js';
+import { validateTagForm } from '../../utils/validation.js';
+import ColorPicker from '../calendar/ColorPicker.jsx';
+import '../../styles/calendar/modal_form.css';
 
-function TagForm({ onClose }) {
-    const [tags, setTags] = useState([]);
-    const [name, setName] = useState('');
-    const [color, setColor] = useState(TAG_COLOR);
-    const [editingTag, setEditingTag] = useState(null);
-    const [error, setError] = useState('');
+const INITIAL_ERRORS = {
+    name: '',
+    color: '',
+    general: ''
+};
 
-    const fetchTags = useCallback(() => {
-        return getTags().then(data => {
-                setTags(data.tags || []);
-            }).catch(err => {
-                console.error(err);
-                setError('Failed to load tags');
-            });
-    }, []);
-
-    useEffect(() => {
-        fetchTags().catch(console.error);
-    }, [fetchTags]);
+function TagForm({ tag, onSubmit, onCancel }) {
+    const [name, setName] = useState(tag?.name || '');
+    const [color, setColor] = useState(tag?.color || TAG_COLOR);
+    const [errors, setErrors] = useState(INITIAL_ERRORS);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError('');
+        const { errors: validationErrors, isValid } = validateTagForm(name, color);
+        setErrors(validationErrors);
+        if (!isValid) return;
         try {
-            if (editingTag) {
-                await updateTag(editingTag.id, { name, color });
-                setEditingTag(null);
-            } else {
-                await createTag({ name, color });
-            }
-            setName('');
-            setColor(TAG_COLOR);
-            await fetchTags();
+            await onSubmit({
+                ...(tag ? { id: tag.id } : {}),
+                name: name.trim(),
+                color
+            });
         } catch (err) {
-            setError(err.response?.data?.message || 'Server error');
+            const rawMessage = err.response?.data?.message;
+            const message = typeof rawMessage === 'string' ? rawMessage : (err.message || 'Failed to save category.');
+
+            const lower = message.toLowerCase();
+
+            if (lower.includes('name') || lower.includes('exists')) {
+                setErrors({ ...INITIAL_ERRORS, name: message });
+            } else if (lower.includes('color')) {
+                setErrors({ ...INITIAL_ERRORS, color: message });
+            } else {
+                setErrors({ ...INITIAL_ERRORS, general: message });
+            }
         }
     };
 
-    const startEditing = (tag) => {
-        setEditingTag(tag);
-        setName(tag.name);
-        setColor(tag.color);
-    };
-
     return (
-        <div>
-            <h3>Manage tags</h3>
+        <div className="calendar-modal-overlay">
+            <form className="calendar-form-card calendar-form-card-compact" onSubmit={handleSubmit} noValidate>
+                <h2 className="calendar-form-title">
+                    {tag ? 'Edit category' : 'Create category'}
+                </h2>
 
-            <form onSubmit={handleSubmit}>
-                <input type="text" placeholder="Tag name" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} required />
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
-                <button type="submit">{editingTag ? 'Save' : 'Create'}</button>
-                {editingTag && (<button type="button" onClick={() => { setEditingTag(null); setName(''); }}>Cancel</button>)}
+                <div className="calendar-form-field">
+                    <label className="calendar-form-label">Category name:</label>
+                    <input type="text" maxLength={50} value={name}
+                        className={`calendar-form-input ${errors.name ? 'calendar-form-input-error' : ''}`}
+                        placeholder="enter category name..."
+                        onChange={(e) => {
+                            setName(e.target.value);
+                            if (errors.name || errors.general) {
+                                setErrors({ ...errors, name: '', general: '' });
+                            }
+                        }}
+                    />
+                    <span className="calendar-field-error">{errors.name}</span>
+                </div>
+
+                <div className="calendar-form-field">
+                    <label className="calendar-form-label">Choose category color:</label>
+                    <ColorPicker
+                        color={color}
+                        presetColors={TAG_PRESET_COLORS}
+                        onChange={(newColor) => {
+                            setColor(newColor);
+                            if (errors.color) {
+                                setErrors({ ...errors, color: '' });
+                            }
+                        }}
+                    />
+                    <span className="calendar-field-error">{errors.color}</span>
+                </div>
+
+                <p className="calendar-form-error">{errors.general}</p>
+
+                <div className="calendar-form-actions">
+                    <button type="submit" className="calendar-form-submit">
+                        <span className="calendar-form-submit-icon"></span>
+                        <span>Save changes</span>
+                    </button>
+
+                    <button className="calendar-form-cancel" onClick={onCancel}>
+                        <span className="calendar-form-cancel-icon"></span>
+                        <span>Cancel</span>
+                    </button>
+                </div>
             </form>
-
-            <div>
-                {tags.map(tag => (
-                    <div key={tag.id}>
-                        <span style={{ backgroundColor: tag.color }}>{tag.name}</span>
-                        <button type="button" onClick={() => startEditing(tag)}>Edit</button>
-                    </div>
-                ))}
-            </div>
-
-            {error && <p>{error}</p>}
-
-            <button onClick={onClose}>Close</button>
         </div>
     );
 }

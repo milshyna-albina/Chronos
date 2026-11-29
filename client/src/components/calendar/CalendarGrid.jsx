@@ -7,10 +7,11 @@ import CalendarList from './CalendarList.jsx';
 import EventForm from '../event/EventForm.jsx';
 import EventDetails from '../event/EventDetails.jsx';
 import CalendarView from './CalendarView.jsx';
+import TagForm from '../tag/TagForm.jsx';
 import {monthNames, dayNames, getWeekNumber, getFetchDates, generateMonthGrid, generateWeekGrid} from '../../utils/calendar.js';
 import {CALENDAR_COLOR} from "../../utils/colors.js";
 import { getHolidays } from '../../services/holidayService.js';
-import { getTags, deleteTag } from '../../services/tagService.js';
+import { getTags, createTag, updateTag, deleteTag } from '../../services/tagService.js';
 import '../../styles/calendar/sidebar.css';
 
 const prepareEvent = (event, calendar, permissions) => ({
@@ -52,7 +53,7 @@ const getEventPermissions = (event, calendars, user) => {
     };
 };
 
-function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileClick, onLogout, onOpenTagForm }) {
+function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileClick, onLogout }) {
     const { user } = useAuthContext();
     const [currentDate, setCurrentDate] = useState(new Date());
     const [calendars, setCalendars] = useState({ owned: [], shared: [], invitedEvents: [] });
@@ -67,6 +68,8 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     const [holidays, setHolidays] = useState([]);
     const [selectedTagIds, setSelectedTagIds] = useState([]);
     const [tags, setTags] = useState([]);
+    const [showCreateTagForm, setShowCreateTagForm] = useState(false);
+    const [editingTag, setEditingTag] = useState(null);
     const [miniCalDate, setMiniCalDate] = useState(new Date());
     const [showHolidays, setShowHolidays] = useState(true);
     const [isCategoriesOpen, setIsCategoriesOpen] = useState(true);
@@ -84,6 +87,17 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         });
     }, [currentTimestamp, viewMode]);
 
+    const fetchTags = useCallback(() => {
+        return getTags()
+            .then(data => {
+                const list = Array.isArray(data) ? data : (data.tags || []);
+                setTags(list);
+            })
+            .catch(err => {
+                console.error('Failed to load tags:', err);
+            });
+    }, []);
+
     useEffect(() => {
         void fetchCalendarData();
     }, [fetchCalendarData]);
@@ -97,15 +111,8 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     }, [getYear, user?.country]);
 
     useEffect(() => {
-        getTags()
-            .then(data => {
-                const list = Array.isArray(data) ? data : (data.tags || []);
-                setTags(list);
-            })
-            .catch(err => {
-                console.error('Failed to load tags:', err);
-            });
-    }, []);
+        void fetchTags();
+    }, [fetchTags]);
 
     useEffect(() => {
         if (!searchedEvent?.data) return;
@@ -234,12 +241,30 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         );
     };
 
+    const handleCreateTag = async (tagData) => {
+        setError('');
+        await createTag(tagData);
+        setShowCreateTagForm(false);
+        await fetchTags();
+    };
+
+    const handleUpdateTag = async (tagData) => {
+        setError('');
+        await updateTag(tagData.id, { name: tagData.name, color: tagData.color });
+        setEditingTag(null);
+        await fetchTags();
+        await fetchCalendarData();
+    };
+
     const handleDeleteTag = async (tagId) => {
         setError('');
         try {
             await deleteTag(tagId);
             setTags(prev => prev.filter(tag => String(tag.id) !== String(tagId)));
             setSelectedTagIds(prev => prev.filter(id => String(id) !== String(tagId)));
+            if (editingTag?.id === tagId) {
+                setEditingTag(null);
+            }
             await fetchCalendarData();
         } catch (err) {
             setError(err.response?.data?.message || 'Failed to delete tag');
@@ -423,13 +448,19 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                             <div className="sidebar-section-header">
                                 <h3 className="sidebar-section-title">Categories</h3>
                                 <div className="sidebar-section-controls">
-                                    <button className="sidebar-header-btn" onClick={onOpenTagForm}>+</button>
-                                    <button className="sidebar-icon-btn sidebar-icon-manage-tags" onClick={onOpenTagForm} />
+                                    <button className="sidebar-header-btn" onClick={() => setShowCreateTagForm(prev => !prev)}>+</button>
                                     <button className="sidebar-header-btn" onClick={() => setIsCategoriesOpen(prev => !prev)}>
                                         <span className={`sidebar-arrow ${isCategoriesOpen ? '' : 'sidebar-arrow-down'}`}>^</span>
                                     </button>
                                 </div>
                             </div>
+
+                            {showCreateTagForm && (
+                                <TagForm
+                                    onSubmit={handleCreateTag}
+                                    onCancel={() => setShowCreateTagForm(false)}
+                                />
+                            )}
 
                             {isCategoriesOpen && (
                                 <div className="sidebar-card">
@@ -437,6 +468,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                                         <ul className="sidebar-list">
                                             {availableTags.map(tag => {
                                                 const isChecked = selectedTagIds.includes(tag.id);
+                                                const isOwned = ownedTagIds.has(String(tag.id));
                                                 return (
                                                     <li key={tag.id} className="sidebar-item-row">
                                                         <div className="sidebar-item-main">
@@ -445,12 +477,12 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                                                             </button>
                                                             <span className="sidebar-item-name">{tag.name}</span>
                                                         </div>
-                                                        <div className="sidebar-item-actions">
-                                                            <button className="sidebar-icon-btn sidebar-icon-edit" onClick={onOpenTagForm} />
-                                                            {ownedTagIds.has(String(tag.id)) && (
-                                                                <button className="sidebar-icon-btn sidebar-icon-delete" onClick={() => handleDeleteTag(tag.id)} />
-                                                            )}
-                                                        </div>
+                                                        {isOwned && (
+                                                            <div className="sidebar-item-actions">
+                                                                <button className="sidebar-icon-btn sidebar-icon-edit" title="Edit" onClick={() => setEditingTag(tag)} />
+                                                                <button className="sidebar-icon-btn sidebar-icon-delete" title="Delete" onClick={() => handleDeleteTag(tag.id)} />
+                                                            </div>
+                                                        )}
                                                     </li>
                                                 );
                                             })}
@@ -459,6 +491,15 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                                         <p className="sidebar-empty-text">No categories</p>
                                     )}
                                 </div>
+                            )}
+
+                            {editingTag && (
+                                <TagForm
+                                    key={editingTag.id}
+                                    tag={editingTag}
+                                    onSubmit={handleUpdateTag}
+                                    onCancel={() => setEditingTag(null)}
+                                />
                             )}
                         </div>
                     </aside>

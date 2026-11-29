@@ -11,6 +11,10 @@
     justify-content: space-between;
 }
 
+.calendar-form-card-compact {
+    height: 500px;
+}
+
 .calendar-form-title {
     text-align: center;
     font-size: 27px;

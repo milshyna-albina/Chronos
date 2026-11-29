@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { CALENDAR_COLOR, PRESET_COLORS } from '../../utils/colors.js';
+import { CALENDAR_COLOR, CALENDAR_PRESET_COLORS } from '../../utils/colors.js';
 import { validateCalendarForm } from '../../utils/validation.js';
-import '../../styles/calendar/calendar_form.css';
+import ColorPicker from './ColorPicker.jsx';
+import '../../styles/calendar/modal_form.css';
 
 const INITIAL_ERRORS = {
     name: '',
@@ -15,10 +16,6 @@ function CalendarForm({ calendar, onSubmit, onCancel }) {
     const [description, setDescription] = useState(calendar?.description || '');
     const [color, setColor] = useState(calendar?.color || CALENDAR_COLOR);
     const [errors, setErrors] = useState(INITIAL_ERRORS);
-
-    const isPresetSelected = PRESET_COLORS.some(
-        preset => preset.toLowerCase() === color.toLowerCase()
-    );
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -92,39 +89,19 @@ function CalendarForm({ calendar, onSubmit, onCancel }) {
                 </div>
 
                 <div className="calendar-form-field">
-                    <label className="calendar-form-label">
-                        {calendar ? 'Choose color for the calendar:' : 'Choose color for the new calendar:'}
-                    </label>
-                    <div className="calendar-color-picker">
-                        {PRESET_COLORS.map((preset) => {
-                            const isSelected = preset.toLowerCase() === color.toLowerCase();
-                            return (
-                                <button key={preset} type="button" style={{ backgroundColor: preset }}
-                                    className={`calendar-color-swatch ${isSelected ? 'calendar-color-swatch-active' : ''}`}
-                                    onClick={() => {
-                                        setColor(preset);
-                                        if (errors.color) setErrors({ ...errors, color: '' });
-                                    }}>
-                                    {isSelected && <span className="calendar-color-check"></span>}
-                                </button>
-                            );
-                        })}
+                    <label className="calendar-form-label">Choose color for the calendar:</label>
 
-                        <label className={`calendar-color-swatch calendar-color-custom ${!isPresetSelected ? 'calendar-color-swatch-active' : ''}`}
-                            style={!isPresetSelected ? { background: color } : undefined}>
-                            <input type="color" className="calendar-color-custom-input" value={color}
-                                onChange={(e) => {
-                                    setColor(e.target.value);
-                                    if (errors.color) setErrors({ ...errors, color: '' });
-                                }}
-                            />
-                            {!isPresetSelected ? (
-                                <span className="calendar-color-check"></span>
-                            ) : (
-                                <span className="calendar-color-plus">+</span>
-                            )}
-                        </label>
-                    </div>
+                    <ColorPicker
+                        color={color}
+                        presetColors={CALENDAR_PRESET_COLORS}
+                        onChange={(newColor) => {
+                            setColor(newColor);
+                            if (errors.color) {
+                                setErrors({ ...errors, color: '' });
+                            }
+                        }}
+                    />
+
                     <span className="calendar-field-error">{errors.color}</span>
                 </div>
 
@@ -136,7 +113,7 @@ function CalendarForm({ calendar, onSubmit, onCancel }) {
                         <span>Save changes</span>
                     </button>
 
-                    <button type="button" className="calendar-form-cancel" onClick={onCancel}>
+                    <button className="calendar-form-cancel" onClick={onCancel}>
                         <span className="calendar-form-cancel-icon"></span>
                         <span>Cancel</span>
                     </button>
