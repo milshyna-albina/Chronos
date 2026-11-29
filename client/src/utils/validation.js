@@ -1,3 +1,7 @@
+const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
+
+export const isValidHexColor = (color) => HEX_COLOR_REGEX.test(color);
+
 export const validatePassword = (password, passwordConfirmation) => {
     if (password.length < 8 || password.length > 50) {
         return 'Password must be between 8 and 50 characters';
@@ -28,4 +32,33 @@ export const validateRegistrationForm = (login, email, password, passwordConfirm
     }
 
     return validatePassword(password, passwordConfirmation);
+};
+
+export const validateCalendarForm = (name, description, color) => {
+    const errors = {
+        name: '',
+        description: '',
+        color: '',
+        general: ''
+    };
+
+    const trimmedName = name.trim();
+    const trimmedDescription = description.trim();
+
+    if (!trimmedName) {
+        errors.name = 'Calendar name is required.';
+    } else if (trimmedName.length > 50) {
+        errors.name = 'Calendar name must be 1–50 characters long.';
+    }
+
+    if (trimmedDescription.length > 500) {
+        errors.description = 'Description must be at most 500 characters.';
+    }
+
+    if (!isValidHexColor(color)) {
+        errors.color = 'Invalid color format.';
+    }
+
+    const isValid = !errors.name && !errors.description && !errors.color;
+    return { errors, isValid };
 };

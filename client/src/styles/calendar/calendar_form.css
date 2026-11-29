@@ -1,0 +1,196 @@
+.calendar-form-card {
+    width: 550px;
+    height: 600px;
+    max-width: calc(100vw - 32px);
+    background-image: url('../../assets/card.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    padding: 120px 100px 60px 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.calendar-form-title {
+    text-align: center;
+    font-size: 27px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 6px 0;
+}
+
+.calendar-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+
+.calendar-form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.calendar-form-input,
+.calendar-form-textarea {
+    width: 100%;
+    font-family: inherit;
+    background-color: var(--bg-weekday);
+    border: 2px solid var(--border-primary);
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+}
+
+.calendar-form-input {
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.calendar-form-textarea {
+    height: 78px;
+    padding: 10px;
+    border-radius: 10px;
+    resize: none;
+}
+
+.calendar-form-input::placeholder,
+.calendar-form-textarea::placeholder {
+    font-family: inherit;
+    color: #e39aa9;
+}
+
+.calendar-form-input-error,
+.calendar-form-textarea-error {
+    border-color: var(--color-error);
+}
+
+.calendar-field-error {
+    display: block;
+    min-height: 15px;
+    font-size: 11px;
+    line-height: 15px;
+    color: var(--color-error);
+    margin-left: 3px;
+}
+
+.calendar-color-picker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+}
+
+.calendar-color-swatch {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    border: none;
+    background-origin: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.calendar-color-swatch-active {
+    border: 2px solid #ffffff;
+}
+
+.calendar-color-check {
+    width: 20px;
+    height: 20px;
+    background-image: url('../../assets/check_mark.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.calendar-color-custom {
+    position: relative;
+    overflow: hidden;
+    background: conic-gradient(from 90deg, #ff758c, #ffce73, #a8e6cf, #88d8f5, #b39ddb, #ff7eb3, #ff758c);
+    background-origin: border-box;
+}
+
+.calendar-color-custom-input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    border: none;
+    cursor: pointer;
+}
+
+.calendar-color-plus {
+    color: #fff2f6;
+    font-size: 30px;
+    pointer-events: none;
+    margin-top: 3px;
+}
+
+.calendar-form-error {
+    min-height: 16px;
+    margin: 0;
+    font-size: 11px;
+    line-height: 15px;
+    color: var(--color-error);
+    text-align: center;
+}
+
+.calendar-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.calendar-form-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 20px;
+    background-color: var(--border-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.calendar-form-submit-icon {
+    width: 15px;
+    height: 15px;
+    background-image: url('../../assets/check_mark.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.calendar-form-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-primary);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.calendar-form-cancel-icon {
+    width: 15px;
+    height: 15px;
+    background-image: url('../../assets/plus.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transform: rotate(45deg);
+}
