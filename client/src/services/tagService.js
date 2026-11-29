@@ -14,3 +14,8 @@ export const updateTag = async (tagId, tagData) => {
     const response = await api.patch(`/tags/${tagId}`, tagData);
     return response.data;
 };
+
+export const deleteTag = async (tagId) => {
+    const response = await api.delete(`/tags/${tagId}`);
+    return response.data;
+};

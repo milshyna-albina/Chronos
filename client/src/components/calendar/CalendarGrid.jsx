@@ -10,7 +10,7 @@ import CalendarView from './CalendarView.jsx';
 import {monthNames, dayNames, getWeekNumber, getFetchDates, generateMonthGrid, generateWeekGrid} from '../../utils/calendar.js';
 import {CALENDAR_COLOR} from "../../utils/colors.js";
 import { getHolidays } from '../../services/holidayService.js';
-import { getTags } from '../../services/tagService.js';
+import { getTags, deleteTag } from '../../services/tagService.js';
 import '../../styles/calendar/sidebar.css';
 
 const prepareEvent = (event, calendar, permissions) => ({
@@ -234,6 +234,18 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         );
     };
 
+    const handleDeleteTag = async (tagId) => {
+        setError('');
+        try {
+            await deleteTag(tagId);
+            setTags(prev => prev.filter(tag => String(tag.id) !== String(tagId)));
+            setSelectedTagIds(prev => prev.filter(id => String(id) !== String(tagId)));
+            await fetchCalendarData();
+        } catch (err) {
+            setError(err.response?.data?.message || 'Failed to delete tag');
+        }
+    };
+
     const weeks = generateMonthGrid(currentDate);
     const currentWeekDays = generateWeekGrid(currentDate);
     const miniMonthDays = generateMonthGrid(miniCalDate).flat();
@@ -314,6 +326,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         });
     });
 
+    const ownedTagIds = new Set(tags.map(tag => String(tag.id)));
     const availableTags = Array.from(availableTagsMap.values());
 
     const allEvents = showHolidays ? [...userEvents, ...holidayEvents] : [...userEvents];
@@ -434,6 +447,9 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                                                         </div>
                                                         <div className="sidebar-item-actions">
                                                             <button className="sidebar-icon-btn sidebar-icon-edit" onClick={onOpenTagForm} />
+                                                            {ownedTagIds.has(String(tag.id)) && (
+                                                                <button className="sidebar-icon-btn sidebar-icon-delete" onClick={() => handleDeleteTag(tag.id)} />
+                                                            )}
                                                         </div>
                                                     </li>
                                                 );
