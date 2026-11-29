@@ -1,74 +1,210 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { loginUser  } from '../../services/authService.js';
+import { loginUser } from '../../services/authService.js';
 import { useAuthContext } from '../../context/AuthContext.js';
+
+import authImage from '../../assets/authpic.png';
+import authSmallImage from '../../assets/authpic2.png';
+import eyeIcon from '../../assets/eyeopened.png';
+import eyeClosedIcon from '../../assets/eyeclosed.png';
+
+import '../../styles/auth.css';
 
 function LoginPage() {
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
+    const [errors, setErrors] = useState({});
+    const [serverError, setServerError] = useState('');
     const [userEmail, setUserEmail] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const { login } = useAuthContext();
     const navigate = useNavigate();
 
+    const handleChange = (name, value) => {
+        if (name === 'identifier') {
+            setIdentifier(value);
+        } else {
+            setPassword(value);
+        }
+        setErrors(prev => ({
+            ...prev,
+            [name]: ''
+        }));
+        setServerError('');
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError('');
-
+        setErrors({});
+        setServerError('');
+        setUserEmail('');
+        const newErrors = {};
+        if (!identifier.trim()) {
+            newErrors.identifier = 'This field is required';
+        }
+        if (!password.trim()) {
+            newErrors.password = 'This field is required';
+        }
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+        }
         try {
-            const result = await loginUser({ identifier, password });
-
+            const result = await loginUser({
+                identifier,
+                password
+            });
             if (result.user) {
                 login(result.user);
                 navigate('/calendar');
             } else {
-                setError(result.message || 'Login failed');
+                setServerError(result.message || 'Login failed');
             }
         } catch (error) {
-            const errorMessage = error.response?.data?.message || 'Server error';
-            setError(errorMessage);
-            if (errorMessage === 'Please confirm your email first.') {
+            const errorMessage =
+                error.response?.data?.message || 'Server error';
+            if (errorMessage === 'Invalid credentials.') {
+                setErrors({
+                    identifier: 'Invalid login or email',
+                    password: 'Incorrect password'
+                });
+            } else if (
+                errorMessage === 'Please confirm your email first.'
+            ) {
+                setServerError(errorMessage);
                 if (error.response?.data?.email) {
-                    setUserEmail(error.response?.data?.email);
+                    setUserEmail(error.response.data.email);
                 }
+            } else if (
+                errorMessage.toLowerCase().includes('identifier')
+            ) {
+                setErrors({
+                    identifier: errorMessage
+                });
+            } else if (
+                errorMessage.toLowerCase().includes('password')
+            ) {
+                setErrors({
+                    password: errorMessage
+                });
+            } else {
+                setServerError(errorMessage);
             }
         }
     };
 
     const navigateConfirmEmail = () => {
-        navigate('/confirm-email', { state: { email: userEmail } });
+        navigate('/confirm-email', {
+            state: { email: userEmail }
+        });
     };
 
     return (
-        <div className="auth-container">
-            <h1>Login</h1>
-
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label>Login or email</label>
-                    <input type="text" id="identifier" maxLength={30} value={identifier}
-                           onChange={(e) => setIdentifier(e.target.value)} required />
-                </div>
-
-                <div>
-                    <label>Password</label>
-                    <input type="password" id="password" maxLength={50} value={password}
-                           onChange={(e) => setPassword(e.target.value)} required />
-                </div>
-
-                <button type="submit">Log in</button>
-            </form>
-
-            {error && <p className="error-message">{error}</p>}
-            {userEmail && (<button type="button" onClick={navigateConfirmEmail}>Confirm</button>)}
-
-            <div className="auth-links">
-                <Link to="/forgot-password">Forgot password?</Link>
-                <br/>
-                <Link to="/register">Don't have an account? Register</Link>
+        <div className="login-page">
+            <div className="login-image-container">
+                <picture>
+                    <source
+                        media="(max-width: 550px)"
+                        srcSet={authSmallImage}
+                    />
+                    <img
+                        src={authImage}
+                        alt="Chronos illustration"
+                        className="auth-image"
+                    />
+                </picture>
             </div>
-
-            <button onClick={() => window.history.back()}>Back</button>
+            <div className="login-form-container">
+                <div className="login-form-content">
+                    <h1>Login</h1>
+                    <form onSubmit={handleSubmit} noValidate>
+                        <div className="login-input-group">
+                            <label htmlFor="identifier">
+                                Login or email:
+                            </label>
+                            <input
+                                type="text"
+                                id="identifier"
+                                placeholder="enter login or email..."
+                                maxLength={30}
+                                value={identifier}
+                                className={
+                                    errors.identifier ? 'input-error' : ''
+                                }
+                                onChange={(e) =>
+                                    handleChange('identifier', e.target.value)
+                                }
+                            />
+                            <span className="field-error">
+                                {errors.identifier || ''}
+                            </span>
+                        </div>
+                        <div className="login-input-group">
+                            <label htmlFor="loginPassword">
+                                Password:
+                            </label>
+                            <div className="password-input-wrapper">
+                                <input
+                                    type={showPassword ? 'text' : 'password'}
+                                    id="loginPassword"
+                                    maxLength={50}
+                                    placeholder="enter password..."
+                                    value={password}
+                                    className={
+                                        errors.password ? 'input-error' : ''
+                                    }
+                                    onChange={(e) =>
+                                        handleChange('password', e.target.value)
+                                    }
+                                />
+                                <button
+                                    type="button"
+                                    className="password-toggle"
+                                    onClick={() => setShowPassword(prev => !prev)}
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                >
+                                    <img
+                                        src={showPassword ? eyeClosedIcon : eyeIcon}
+                                        alt=""
+                                    />
+                                </button>
+                            </div>
+                            <span className="field-error">
+                                {errors.password || ''}
+                            </span>
+                        </div>
+                        <p className="login-server-error">
+                            {serverError || '\u00A0'}
+                        </p>
+                        <div className="login-confirm-container">
+                            {userEmail && (
+                                <button
+                                    type="button"
+                                    className="login-confirm-button"
+                                    onClick={navigateConfirmEmail}
+                                >
+                                    Confirm email
+                                </button>
+                            )}
+                        </div>
+                        <button
+                            type="submit"
+                            className="login-submit"
+                        >
+                            Log in
+                        </button>
+                    </form>
+                    <div className="login-links">
+                        <Link to="/forgot-password">
+                            Forgot password?
+                        </Link>
+                        <div className="login-register-link">
+                            <span>don't have an account?</span>
+                            <Link to="/register">Sign up</Link>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

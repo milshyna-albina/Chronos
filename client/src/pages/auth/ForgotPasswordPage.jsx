@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { forgotPassword } from '../../services/authService.js';
 
+import authImage from '../../assets/authpic.png';
+import authSmallImage from '../../assets/authpic2.png';
+
+import '../../styles/auth.css';
+
 function ForgotPasswordPage() {
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
@@ -11,39 +16,86 @@ function ForgotPasswordPage() {
         e.preventDefault();
         setError('');
         setMessage('');
-
+        if (!email.trim()) {
+            setError('This field is required');
+            return;
+        }
         try {
             const result = await forgotPassword(email);
-
             if (result.message) {
                 setMessage('Check your email for the password reset link.');
             } else {
                 setError('Failed to request password reset.');
             }
         } catch (error) {
-            setError(error.response?.data?.message || 'Server error');
+            setError(
+                error.response?.data?.message || 'Server error'
+            );
         }
     };
 
+    const handleEmailChange = (value) => {
+        setEmail(value);
+        setError('');
+        setMessage('');
+    };
+
     return (
-        <div className="auth-container">
-            <h1>Reset password</h1>
-
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label>Email</label>
-                    <input type="email" id="email" value={email}
-                           onChange={(e) => setEmail(e.target.value)} required />
+        <div className="forgot-password-page">
+            <div className="forgot-password-image-container">
+                <picture>
+                    <source
+                        media="(max-width: 550px)"
+                        srcSet={authSmallImage}
+                    />
+                    <img
+                        src={authImage}
+                        alt="Chronos illustration"
+                        className="auth-image"
+                    />
+                </picture>
+            </div>
+            <div className="forgot-password-form-container">
+                <div className="forgot-password-form-content">
+                    <h1>Reset password</h1>
+                    <form onSubmit={handleSubmit} noValidate>
+                        <div className="forgot-password-input-group">
+                            <label htmlFor="forgotEmail">
+                                Email:
+                            </label>
+                            <input
+                                type="email"
+                                id="forgotEmail"
+                                placeholder="enter email address..."
+                                value={email}
+                                className={error ? 'input-error' : ''}
+                                onChange={(e) =>
+                                    handleEmailChange(e.target.value)
+                                }
+                            />
+                            <span className="field-error">
+                                {error || '\u00A0'}
+                            </span>
+                        </div>
+                        <p className="forgot-password-success">
+                            {message || '\u00A0'}
+                        </p>
+                        <div className="forgot-password-buttons">
+                            <Link
+                                to="/login"
+                                className="forgot-back-button"
+                            >
+                                Back to login
+                            </Link>
+                            <button
+                                type="submit"
+                                className="forgot-submit"
+                            >
+                                Reset
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <button type="submit">Reset</button>
-            </form>
-
-            {error && <p className="error-message">{error}</p>}
-            {message && <p className="success-message">{message}</p>}
-
-            <div className="auth-links">
-                <Link to="/login">Back to login</Link>
             </div>
         </div>
     );
