@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { getAvatarUrl } from '../../utils/avatar.js';
 import EventSearch from '../event/EventSearch.jsx';
-import '../../styles/calendar/header.css';
+import '../../styles/calendar/header_calendar.css';
 
 function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onViewModeChange, onSelectEvent, onViewProfile, onProfileClick, onLogout, onToggleSidebar }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
