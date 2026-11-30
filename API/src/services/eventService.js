@@ -152,8 +152,8 @@ const getEventsForCalendars = async (calendarIds, start, end, userId) => {
   };
 
   const rawEvents = await Event.find(eventQuery)
-    .populate('createdBy', 'login email')
-    .populate('participants.user', 'login email')
+    .populate('createdBy', 'login email avatarPath')
+    .populate('participants.user', 'login email avatarPath')
     .populate({
       path: 'tags',
       match: { userId: userId }
@@ -168,8 +168,8 @@ const getEventsForCalendars = async (calendarIds, start, end, userId) => {
         recurringEventId: { $in: recurringSeriesIds },
         startDate: { $lte: end },
         endDate: { $gte: start }
-      }).populate('createdBy', 'login email')
-        .populate('participants.user', 'login email')
+      }).populate('createdBy', 'login email avatarPath')
+        .populate('participants.user', 'login email avatarPath')
         .populate({
           path: 'tags',
           match: { userId: userId }
@@ -223,8 +223,8 @@ const getInvitedEvents = async (calendarIds, start, end, userId) => {
   };
 
   const rawEvents = await Event.find(eventQuery)
-  .populate('createdBy', 'login email')
-  .populate('participants.user', 'login email')
+  .populate('createdBy', 'login email avatarPath')
+  .populate('participants.user', 'login email avatarPath')
   .populate('calendarId', 'name')
   .populate({
     path: 'tags',
@@ -240,8 +240,8 @@ const getInvitedEvents = async (calendarIds, start, end, userId) => {
         recurringEventId: { $in: recurringSeriesIds },
         startDate: { $lte: end },
         endDate: { $gte: start }
-      }).populate('createdBy', 'login email')
-        .populate('participants.user', 'login email')
+      }).populate('createdBy', 'login email avatarPath')
+        .populate('participants.user', 'login email avatarPath')
         .populate('calendarId', 'name')
         .populate({
           path: 'tags',

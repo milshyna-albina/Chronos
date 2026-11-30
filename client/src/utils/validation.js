@@ -82,3 +82,11 @@ export const validateTagForm = (name, color) => {
     const isValid = !errors.name && !errors.color;
     return { errors, isValid };
 };
+
+export const getEmailError = (value) => {
+    if (!value) return '';
+    if (!/^[a-zA-Z0-9@._+-]*$/.test(value)) {
+        return 'Invalid email format.';
+    }
+    return '';
+};
