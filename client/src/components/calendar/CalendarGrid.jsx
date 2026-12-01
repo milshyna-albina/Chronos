@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext.js';
 import { getCalendarsWithEvents } from '../../services/calendarService.js';
 import { deleteEvent } from '../../services/eventService.js';
@@ -53,12 +54,14 @@ const getEventPermissions = (event, calendars, user) => {
     };
 };
 
-function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileClick, onLogout }) {
+function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileClick, onLogout, onCreateEventPage }) {
     const { user } = useAuthContext();
+    const navigate = useNavigate();
     const [currentDate, setCurrentDate] = useState(new Date());
     const [calendars, setCalendars] = useState({ owned: [], shared: [], invitedEvents: [] });
     const [error, setError] = useState('');
     const [selectedDate, setSelectedDate] = useState(null);
+    const [hasSelectedTime, setHasSelectedTime] = useState(false);
     const [viewingEvent, setViewingEvent] = useState(null);
     const [editingEvent, setEditingEvent] = useState(null);
     const [viewMode, setViewMode] = useState('month');
@@ -74,6 +77,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     const [showHolidays, setShowHolidays] = useState(true);
     const [isCategoriesOpen, setIsCategoriesOpen] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [isCreateEventPageOpen, setIsCreateEventPageOpen] = useState(false);
 
     const fetchCalendarData = useCallback(() => {
         const current = new Date(currentTimestamp);
@@ -130,7 +134,9 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         Promise.resolve().then(() => {
             setCurrentDate(new Date(foundEvent.startDate));
             setSelectedDate(null);
+            setHasSelectedTime(false);
             setEditingEvent(null);
+            setIsCreateEventPageOpen(false);
             setViewingEvent(prepared);
         });
     }, [searchedEvent, calendars, user]);
@@ -144,17 +150,18 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                 return;
             }
 
-            if (e.altKey && e.code === 'KeyC' && !selectedDate && !editingEvent) {
+            if (e.altKey && e.code === 'KeyC' && !selectedDate && !editingEvent && !isCreateEventPageOpen) {
                 e.preventDefault();
                 setViewingEvent(null);
                 setEditingEvent(null);
+                setHasSelectedTime(false);
                 setSelectedDate(new Date());
             }
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [selectedDate, editingEvent]);
+    }, [selectedDate, editingEvent, isCreateEventPageOpen]);
 
     const handlePrev = () => {
         let nextDate;
@@ -168,6 +175,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         setCurrentDate(nextDate);
         setMiniCalDate(nextDate);
         setSelectedDate(null);
+        setHasSelectedTime(false);
         setViewingEvent(null);
         setEditingEvent(null);
     };
@@ -184,6 +192,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         setCurrentDate(nextDate);
         setMiniCalDate(nextDate);
         setSelectedDate(null);
+        setHasSelectedTime(false);
         setViewingEvent(null);
         setEditingEvent(null);
     };
@@ -192,6 +201,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         setCurrentDate(new Date());
         setMiniCalDate(new Date());
         setSelectedDate(null);
+        setHasSelectedTime(false);
         setViewingEvent(null);
         setEditingEvent(null);
     };
@@ -199,20 +209,31 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     const handleViewModeChange = (mode) => {
         setViewMode(mode);
         setSelectedDate(null);
+        setHasSelectedTime(false);
         setViewingEvent(null);
         setEditingEvent(null);
     };
 
     const handleDayClick = (dayObj) => {
         setSelectedDate(dayObj.fullDate);
+        setHasSelectedTime(Boolean(dayObj.hasTime));
         setViewingEvent(null);
         setEditingEvent(null);
+    };
+
+    const handleOpenCreatePage = () => {
+        if (onCreateEventPage) {
+            onCreateEventPage();
+            return;
+        }
+        navigate('/events/new');
     };
 
     const handleEventClick = (e, event) => {
         e.stopPropagation();
         setViewingEvent(event);
         setSelectedDate(null);
+        setHasSelectedTime(false);
         setEditingEvent(null);
     };
 
@@ -377,6 +398,41 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         a.getDate() === b.getDate()
     );
 
+    if (isCreateEventPageOpen) {
+        return (
+            <div className="event-page-shell">
+                <CalendarHeader
+                    user={user}
+                    title={viewMode === 'year' ? getYear : `${monthNames[getMonth]} ${getYear}`}
+                    viewMode={viewMode}
+                    onPrev={handlePrev}
+                    onNext={handleNext}
+                    onToday={handleToday}
+                    onViewModeChange={handleViewModeChange}
+                    onSelectEvent={onSelectEvent}
+                    onViewProfile={onViewProfile}
+                    onProfileClick={onProfileClick}
+                    onLogout={onLogout}
+                    onToggleSidebar={() => setIsCreateEventPageOpen(false)}
+                />
+
+                <div className="event-page-content">
+                    <EventForm
+                        selectedDate={new Date()}
+                        calendars={calendars}
+                        user={user}
+                        isPage
+                        onSuccess={() => {
+                            setIsCreateEventPageOpen(false);
+                            void fetchCalendarData();
+                        }}
+                        onCancel={() => setIsCreateEventPageOpen(false)}
+                    />
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="calendar-shell">
             <CalendarHeader
@@ -397,7 +453,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
             <div className="calendar-layout">
                 {isSidebarOpen && (
                     <aside className="calendar-sidebar">
-                        <button className="sidebar-create-btn" onClick={() => { setViewingEvent(null); setEditingEvent(null); setSelectedDate(new Date()); }}>
+                        <button className="sidebar-create-btn" onClick={handleOpenCreatePage}>
                             <span className="sidebar-create-plus"></span>
                             <span>Create Event</span>
                         </button>
@@ -525,16 +581,19 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                     {(selectedDate || editingEvent) && (
                         <EventForm
                             selectedDate={selectedDate}
+                            hasSelectedTime={hasSelectedTime}
                             eventToEdit={editingEvent}
                             calendars={calendars}
                             user={user}
                             onSuccess={() => {
                                 setSelectedDate(null);
+                                setHasSelectedTime(false);
                                 setEditingEvent(null);
                                 void fetchCalendarData();
                             }}
                             onCancel={() => {
                                 setSelectedDate(null);
+                                setHasSelectedTime(false);
                                 setEditingEvent(null);
                             }}
                         />

@@ -13,6 +13,7 @@ import InvitePage from './pages/calendar/InvitePage.jsx';
 import JoinLinkPage from './pages/calendar/JoinLinkPage.jsx';
 import { NotificationProvider } from './context/NotificationProvider.jsx';
 import NotificationContainer from './components/notification/NotificationContainer.jsx';
+import CreateEventPage from './pages/calendar/CreateEventPage.jsx';
 
 function App() {
     return (
@@ -34,6 +35,7 @@ function App() {
                         <Route path="/event/invites" element={<InvitePage type="event" />} />
                         <Route path="/calendar/share" element={<JoinLinkPage type="calendar" />} />
                         <Route path="/event/share" element={<JoinLinkPage type="event" />} />
+                        <Route path="/events/new" element={<CreateEventPage />} />
                     </Routes>
                 </NotificationProvider>
             </AuthProvider>

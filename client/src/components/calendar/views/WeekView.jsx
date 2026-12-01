@@ -12,6 +12,25 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
         return `${formatTime(start)} - ${formatTime(end)}`;
     };
 
+    const handleSlotClick = (e, dayObj, hour) => {
+        e.stopPropagation();
+        const rect = e.currentTarget.getBoundingClientRect();
+        const isSecondHalf = (e.clientY - rect.top) > rect.height / 2;
+        const clickedDate = new Date(
+            dayObj.fullDate.getFullYear(),
+            dayObj.fullDate.getMonth(),
+            dayObj.fullDate.getDate(),
+            hour,
+            isSecondHalf ? 30 : 0
+        );
+
+        onDayClick({
+            ...dayObj,
+            fullDate: clickedDate,
+            hasTime: true
+        });
+    };
+
     return (
         <div className="week-calendar">
             <div className="week-header">
@@ -86,7 +105,7 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
                     return (
                         <div className={`week-day-column ${index >= 5 ? 'week-day-column-weekend' : ''}`} key={index} onClick={() => onDayClick(dayObj)}>
                             {Array.from({ length: 24 }, (_, hour) => (
-                                <div className="hour-slot" key={hour}></div>
+                                <div className="hour-slot" key={hour} onClick={(e) => handleSlotClick(e, dayObj, hour)}></div>
                             ))}
 
                             {positionedEvents.map(event => {
