@@ -10,7 +10,7 @@ api.interceptors.response.use((response) => response, (error) => {
     const isLogin = error.config && error.config.url.includes('/login');
     const isCheckAuth = error.config && error.config.url.includes('/users/current');
 
-    if (error.response && error.response.status === 401) {
+    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
         if (isCheckAuth) {
             return Promise.reject(error);
         }

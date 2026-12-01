@@ -214,7 +214,6 @@
     font-family: inherit;
     font-size: 11px;
     color: var(--border-primary);
-
 }
 
 .share-link-plus-btn {
@@ -373,7 +372,6 @@
     transform: rotate(45deg);
 }
 
-
 .link-settings-card {
     width: 400px;
     max-width: calc(100vw - 32px);
@@ -382,7 +380,7 @@
     padding: 30px 55px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 15px;
 }
 
 .link-settings-header {
@@ -486,4 +484,12 @@
     color: var(--color-error);
     text-decoration: underline;
     cursor: pointer;
+}
+
+.share-error-text {
+    font-size: 11px;
+    color: var(--color-error);
+    text-align: center;
+    min-height: 12px;
+    line-height: 12px;
 }

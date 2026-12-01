@@ -1,0 +1,127 @@
+.calendar-details-card {
+    width: 550px;
+    min-height: 560px;
+    max-height: calc(100vh - 32px);
+    max-width: calc(100vw - 32px);
+    background-image: url('../../assets/card.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    padding: 120px 100px 50px 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.calendar-details-title {
+    text-align: center;
+    font-size: 27px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.calendar-details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.calendar-details-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-details-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--border-primary);
+}
+
+.calendar-details-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.calendar-details-description {
+    max-height: 60px;
+    overflow-y: auto;
+}
+
+.calendar-details-color-swatch {
+    width: 50px;
+    height: 25px;
+    border-radius: 5px;
+    border: 2px solid var(--border-primary);
+}
+
+.calendar-details-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 5px 0;
+}
+
+.calendar-details-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--bg-page);
+    border: 2px solid var(--border-primary);
+}
+
+.calendar-details-person-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-details-person-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.calendar-details-person-email {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.calendar-details-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.calendar-details-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 20px;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-primary);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.calendar-details-close-icon {
+    width: 15px;
+    height: 15px;
+    background-image: url('../../assets/plus.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transform: rotate(45deg);
+}

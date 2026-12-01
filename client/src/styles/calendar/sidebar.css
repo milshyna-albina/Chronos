@@ -311,3 +311,7 @@
     font-size: 13px;
     color: var(--text-secondary);
 }
+
+.sidebar-item-clickable {
+    cursor: pointer;
+}

@@ -159,6 +159,12 @@ function ShareForm({ type, calendar, event, calendarId, onUpdate, onCancel }) {
         }
     };
 
+    const handleCloseLinkSettings = () => {
+        setError('');
+        setLinkRole(item?.publicRole || 'viewer');
+        setIsLinkSettingsOpen(false);
+    };
+
     const rawOwner = isEvent ? event?.createdBy : calendar?.owner;
     const ownerObj = (rawOwner && typeof rawOwner === 'object') ? rawOwner : currentUser;
     const ownerId = String(ownerObj?.id || rawOwner || currentUser?.id || '');
@@ -169,8 +175,8 @@ function ShareForm({ type, calendar, event, calendarId, onUpdate, onCancel }) {
 
     if (isLinkSettingsOpen) {
         return (
-            <div className="calendar-modal-overlay">
-                <div className="link-settings-card">
+            <div className="calendar-modal-overlay" onClick={handleCloseLinkSettings}>
+                <div className="link-settings-card" onClick={(e) => e.stopPropagation()}>
                     <div className="link-settings-header">
                         <span className="link-settings-icon"></span>
                         <div>
@@ -208,6 +214,13 @@ function ShareForm({ type, calendar, event, calendarId, onUpdate, onCancel }) {
                             <button className="link-delete-btn" disabled={isSubmitting} onClick={handleDisableLink}>Delete</button>
                         )}
                         <button className="share-btn-primary" disabled={isSubmitting} onClick={handleGenerateLink}>Create</button>
+                    </div>
+
+                    <div className="share-modal-footer">
+                        <button className="share-modal-cancel" onClick={handleCloseLinkSettings}>
+                            <span className="share-modal-cancel-icon"></span>
+                            <span>Cancel</span>
+                        </button>
                     </div>
                 </div>
             </div>
