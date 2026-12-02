@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { loginUser } from '../../services/authService.js';
 import { useAuthContext } from '../../context/AuthContext.js';
+import { validateLoginForm } from '../../utils/validation.js';
 
 import authImage from '../../assets/authpic.png';
 import authSmallImage from '../../assets/authpic2.png';
@@ -25,35 +26,39 @@ function LoginPage() {
             setIdentifier(value);
         } else {
             setPassword(value);
+
+            if (!value) {
+                setShowPassword(false);
+            }
         }
+
         setErrors(prev => ({
             ...prev,
             [name]: ''
         }));
+
         setServerError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setErrors({});
         setServerError('');
         setUserEmail('');
-        const newErrors = {};
-        if (!identifier.trim()) {
-            newErrors.identifier = 'This field is required';
-        }
-        if (!password.trim()) {
-            newErrors.password = 'This field is required';
-        }
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
+
+        const validationErrors = validateLoginForm(identifier, password);
+
+        setErrors(validationErrors);
+
+        if (Object.keys(validationErrors).length > 0) {
             return;
         }
+
         try {
             const result = await loginUser({
                 identifier,
                 password
             });
+
             if (result.user) {
                 login(result.user);
                 navigate('/calendar');
@@ -63,6 +68,7 @@ function LoginPage() {
         } catch (error) {
             const errorMessage =
                 error.response?.data?.message || 'Server error';
+
             if (errorMessage === 'Invalid credentials.') {
                 setErrors({
                     identifier: 'Invalid login or email',
@@ -72,6 +78,7 @@ function LoginPage() {
                 errorMessage === 'Please confirm your email first.'
             ) {
                 setServerError(errorMessage);
+
                 if (error.response?.data?.email) {
                     setUserEmail(error.response.data.email);
                 }
@@ -114,9 +121,11 @@ function LoginPage() {
                     />
                 </picture>
             </div>
+
             <div className="login-form-container">
                 <div className="login-form-content">
                     <h1>Login</h1>
+
                     <form onSubmit={handleSubmit} noValidate>
                         <div className="login-input-group">
                             <label htmlFor="identifier">
@@ -139,6 +148,7 @@ function LoginPage() {
                                 {errors.identifier || ''}
                             </span>
                         </div>
+
                         <div className="login-input-group">
                             <label htmlFor="loginPassword">
                                 Password:
@@ -157,25 +167,30 @@ function LoginPage() {
                                         handleChange('password', e.target.value)
                                     }
                                 />
-                                <button
-                                    type="button"
-                                    className="password-toggle"
-                                    onClick={() => setShowPassword(prev => !prev)}
-                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                >
-                                    <img
-                                        src={showPassword ? eyeClosedIcon : eyeIcon}
-                                        alt=""
-                                    />
-                                </button>
+
+                                {password.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className="password-toggle"
+                                        onClick={() => setShowPassword(prev => !prev)}
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        <img
+                                            src={showPassword ? eyeClosedIcon : eyeIcon}
+                                            alt=""
+                                        />
+                                    </button>
+                                )}
                             </div>
                             <span className="field-error">
                                 {errors.password || ''}
                             </span>
                         </div>
+
                         <p className="login-server-error">
                             {serverError || '\u00A0'}
                         </p>
+
                         <div className="login-confirm-container">
                             {userEmail && (
                                 <button
@@ -187,6 +202,7 @@ function LoginPage() {
                                 </button>
                             )}
                         </div>
+
                         <button
                             type="submit"
                             className="login-submit"
@@ -194,12 +210,13 @@ function LoginPage() {
                             Log in
                         </button>
                     </form>
+
                     <div className="login-links">
                         <Link to="/forgot-password">
                             Forgot password?
                         </Link>
                         <div className="login-register-link">
-                            <span>don't have an account?</span>
+                            <span>Don't have an account?</span>
                             <Link to="/register">Sign up</Link>
                         </div>
                     </div>

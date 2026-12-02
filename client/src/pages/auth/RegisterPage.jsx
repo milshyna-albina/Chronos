@@ -1,7 +1,9 @@
+
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../../services/authService.js';
 import { detectCountryByIP } from '../../utils/countries.js';
+import { validateRegistrationForm } from '../../utils/validation.js';
 
 import authImage from '../../assets/authpic.png';
 import authSmallImage from '../../assets/authpic2.png';
@@ -21,43 +23,6 @@ function RegisterPage() {
     const [serverError, setServerError] = useState('');
     const navigate = useNavigate();
 
-    const validateField = (name, value, currentPassword = password) => {
-        if (!value.trim()) {
-            return 'This field is required';
-        }
-        switch (name) {
-            case 'login':
-                if (!/^[a-zA-Z0-9]{3,30}$/.test(value)) {
-                    return 'Login must be 3-30 alphanumeric characters';
-                }
-                break;
-            case 'email':
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                    return 'Invalid email format';
-                }
-                break;
-            case 'password':
-                if (value.length < 8) {
-                    return 'Password must be at least 8 characters long';
-                }
-                if (!/[A-Z]/.test(value)) {
-                    return 'Password must contain an uppercase letter';
-                }
-                if (!/[0-9]/.test(value)) {
-                    return 'Password must contain at least one digit';
-                }
-                break;
-            case 'passwordConfirmation':
-                if (value !== currentPassword) {
-                    return 'Passwords do not match';
-                }
-                break;
-            default:
-                break;
-        }
-        return '';
-    };
-
     const handleChange = (name, value) => {
         const setters = {
             login: setLogin,
@@ -65,43 +30,51 @@ function RegisterPage() {
             password: setPassword,
             passwordConfirmation: setPasswordConfirmation
         };
+
         setters[name](value);
-        setErrors(prev => ({
-            ...prev,
-            [name]: ''
-        }));
-        setServerError('');
-        if (name === 'password') {
-            setErrors(prev => ({
-                ...prev,
-                password: '',
-                passwordConfirmation: ''
-            }));
+
+        if (name === 'password' && !value) {
+            setShowPassword(false);
         }
+
+        if (name === 'passwordConfirmation' && !value) {
+            setShowPasswordConfirmation(false);
+        }
+
+        setErrors(prev => {
+            const updatedErrors = { ...prev };
+            delete updatedErrors[name];
+
+            if (name === 'password') {
+                delete updatedErrors.passwordConfirmation;
+            }
+
+            return updatedErrors;
+        });
+
+        setServerError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setServerError('');
-        const formData = {
+
+        const validationErrors = validateRegistrationForm(
             login,
             email,
             password,
             passwordConfirmation
-        };
-        const newErrors = {};
-        Object.entries(formData).forEach(([name, value]) => {
-            const error = validateField(name, value);
-            if (error) {
-                newErrors[name] = error;
-            }
-        });
-        setErrors(newErrors);
-        if (Object.keys(newErrors).length > 0) {
+        );
+
+        setErrors(validationErrors);
+
+        if (Object.keys(validationErrors).length > 0) {
             return;
         }
+
         try {
             const country = await detectCountryByIP();
+
             const result = await registerUser({
                 login,
                 email,
@@ -109,6 +82,7 @@ function RegisterPage() {
                 password_confirmation: passwordConfirmation,
                 country
             });
+
             if (result.userId) {
                 navigate('/confirm-email', { state: { email } });
             } else {
@@ -116,6 +90,7 @@ function RegisterPage() {
             }
         } catch (error) {
             const message = error.response?.data?.message || 'Server error';
+
             if (message.toLowerCase().includes('login')) {
                 setErrors(prev => ({
                     ...prev,
@@ -152,9 +127,11 @@ function RegisterPage() {
                     />
                 </picture>
             </div>
+
             <div className="register-form-container">
                 <div className="register-form-content">
                     <h1>Create account</h1>
+
                     <form onSubmit={handleSubmit} noValidate>
                         <div className="register-input-group">
                             <label htmlFor="login">Login:</label>
@@ -171,6 +148,7 @@ function RegisterPage() {
                                 {errors.login || ''}
                             </span>
                         </div>
+
                         <div className="register-input-group">
                             <label htmlFor="email">Email:</label>
                             <input
@@ -185,6 +163,7 @@ function RegisterPage() {
                                 {errors.email || ''}
                             </span>
                         </div>
+
                         <div className="register-input-group">
                             <label htmlFor="password">Password:</label>
                             <div className="password-input-wrapper">
@@ -197,22 +176,26 @@ function RegisterPage() {
                                     className={errors.password ? 'input-error' : ''}
                                     onChange={(e) => handleChange('password', e.target.value)}
                                 />
-                                <button
-                                    type="button"
-                                    className="password-toggle"
-                                    onClick={() => setShowPassword(prev => !prev)}
-                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                >
-                                    <img
-                                        src={showPassword ? eyeClosedIcon : eyeIcon}
-                                        alt=""
-                                    />
-                                </button>
+
+                                {password.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className="password-toggle"
+                                        onClick={() => setShowPassword(prev => !prev)}
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        <img
+                                            src={showPassword ? eyeClosedIcon : eyeIcon}
+                                            alt=""
+                                        />
+                                    </button>
+                                )}
                             </div>
                             <span className="field-error">
                                 {errors.password || ''}
                             </span>
                         </div>
+
                         <div className="register-input-group">
                             <label htmlFor="passwordConfirmation">
                                 Confirm password:
@@ -227,31 +210,37 @@ function RegisterPage() {
                                     className={errors.passwordConfirmation ? 'input-error' : ''}
                                     onChange={(e) => handleChange('passwordConfirmation', e.target.value)}
                                 />
-                                <button
-                                    type="button"
-                                    className="password-toggle"
-                                    onClick={() => setShowPasswordConfirmation(prev => !prev)}
-                                    aria-label={showPasswordConfirmation ? 'Hide password' : 'Show password'}
-                                >
-                                    <img
-                                        src={showPasswordConfirmation ? eyeClosedIcon : eyeIcon}
-                                        alt=""
-                                    />
-                                </button>
+
+                                {passwordConfirmation.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className="password-toggle"
+                                        onClick={() => setShowPasswordConfirmation(prev => !prev)}
+                                        aria-label={showPasswordConfirmation ? 'Hide password' : 'Show password'}
+                                    >
+                                        <img
+                                            src={showPasswordConfirmation ? eyeClosedIcon : eyeIcon}
+                                            alt=""
+                                        />
+                                    </button>
+                                )}
                             </div>
                             <span className="field-error">
                                 {errors.passwordConfirmation || ''}
                             </span>
                         </div>
+
                         <p className="register-server-error">
                             {serverError || '\u00A0'}
                         </p>
+
                         <button type="submit" className="register-submit">
                             Register
                         </button>
                     </form>
+
                     <div className="register-login-link">
-                        <span>already have an account?</span>
+                        <span>Already have an account?</span>
                         <Link to="/login">Sign in</Link>
                     </div>
                 </div>

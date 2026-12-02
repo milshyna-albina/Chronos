@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import '../../styles/Header.css';
+import '../../styles/header.css';
 
-import bunnyIcon from '../../assets/bunny.png';
-import chronosLogo from '../../assets/chronostext.png';
+import bunnyIcon from '../../assets/logo.png';
+import chronosLogo from '../../assets/chronos.png';
 
 function Header() {
     return (

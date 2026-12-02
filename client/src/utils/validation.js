@@ -20,18 +20,55 @@ export const validatePassword = (password, passwordConfirmation) => {
 };
 
 export const validateRegistrationForm = (login, email, password, passwordConfirmation) => {
-    if (login.length < 3 || login.length > 30) {
-        return 'Login must be between 3 and 30 characters';
-    }
-    if (!/^[a-zA-Z0-9_]+$/.test(login)) {
-        return 'Login must contain only English letters, numbers and underscores';
+    const errors = {};
+
+    if (!login.trim()) {
+        errors.login = 'This field is required';
+    } else if (login.length < 3 || login.length > 30) {
+        errors.login = 'Login must be between 3 and 30 characters';
+    } else if (!/^[a-zA-Z0-9_]+$/.test(login)) {
+        errors.login = 'Login must contain only English letters, numbers and underscores';
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return 'Invalid email format';
+    if (!email.trim()) {
+        errors.email = 'This field is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.email = 'Invalid email format';
     }
 
-    return validatePassword(password, passwordConfirmation);
+    if (!password) {
+        errors.password = 'This field is required';
+    }
+
+    if (!passwordConfirmation) {
+        errors.passwordConfirmation = 'This field is required';
+    }
+
+    if (password && passwordConfirmation) {
+        const passwordError = validatePassword(password, passwordConfirmation);
+
+        if (passwordError === 'Passwords do not match') {
+            errors.passwordConfirmation = passwordError;
+        } else if (passwordError) {
+            errors.password = passwordError;
+        }
+    }
+
+    return errors;
+};
+
+export const validateLoginForm = (identifier, password) => {
+    const errors = {};
+
+    if (!identifier.trim()) {
+        errors.identifier = 'This field is required';
+    }
+
+    if (!password.trim()) {
+        errors.password = 'This field is required';
+    }
+
+    return errors;
 };
 
 const validateName = (name, fieldName) => {

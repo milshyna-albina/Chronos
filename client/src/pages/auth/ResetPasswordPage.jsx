@@ -73,32 +73,30 @@ function ResetPasswordPage() {
                                     placeholder="enter new password..."
                                     value={password}
                                     onChange={(e) => {
-                                        setPassword(e.target.value);
+                                        const value = e.target.value;
+                                        setPassword(value);
                                         setError('');
+
+                                        if (!value) {
+                                            setShowPassword(false);
+                                        }
                                     }}
                                     className={error ? 'input-error' : ''}
                                 />
-                                <button
-                                    type="button"
-                                    className="password-toggle"
-                                    onClick={() =>
-                                        setShowPassword(prev => !prev)
-                                    }
-                                    aria-label={
-                                        showPassword
-                                            ? 'Hide password'
-                                            : 'Show password'
-                                    }
-                                >
-                                    <img
-                                        src={
-                                            showPassword
-                                                ? eyeClosedIcon
-                                                : eyeIcon
-                                        }
-                                        alt=""
-                                    />
-                                </button>
+
+                                {password.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className="password-toggle"
+                                        onClick={() => setShowPassword(prev => !prev)}
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        <img
+                                            src={showPassword ? eyeClosedIcon : eyeIcon}
+                                            alt=""
+                                        />
+                                    </button>
+                                )}
                             </div>
                         </div>
                         <div className="reset-password-input-group">
@@ -107,44 +105,38 @@ function ResetPasswordPage() {
                             </label>
                             <div className="password-input-wrapper">
                                 <input
-                                    type={
-                                        showPasswordConfirmation
-                                            ? 'text'
-                                            : 'password'
-                                    }
+                                    type={showPasswordConfirmation ? 'text' : 'password'}
                                     id="passwordConfirmation"
                                     maxLength={50}
                                     placeholder="confirm new password..."
                                     value={passwordConfirmation}
                                     onChange={(e) => {
-                                        setPasswordConfirmation(e.target.value);
+                                        const value = e.target.value;
+                                        setPasswordConfirmation(value);
                                         setError('');
+
+                                        if (!value) {
+                                            setShowPasswordConfirmation(false);
+                                        }
                                     }}
                                     className={error ? 'input-error' : ''}
                                 />
-                                <button
-                                    type="button"
-                                    className="password-toggle"
-                                    onClick={() =>
-                                        setShowPasswordConfirmation(
-                                            prev => !prev
-                                        )
-                                    }
-                                    aria-label={
-                                        showPasswordConfirmation
-                                            ? 'Hide password'
-                                            : 'Show password'
-                                    }
-                                >
-                                    <img
-                                        src={
-                                            showPasswordConfirmation
-                                                ? eyeClosedIcon
-                                                : eyeIcon
+
+                                {passwordConfirmation.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className="password-toggle"
+                                        onClick={() => setShowPasswordConfirmation(prev => !prev)}
+                                        aria-label={
+                                            showPasswordConfirmation ? 'Hide password' : 'Show password'
                                         }
-                                        alt=""
-                                    />
-                                </button>
+                                    >
+                                        <img
+                                            src={showPasswordConfirmation ? eyeClosedIcon : eyeIcon}
+                                            alt=""
+                                        />
+                                    </button>
+                                )}
                             </div>
                         </div>
                         <p className="reset-password-error">

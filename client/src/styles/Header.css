@@ -16,8 +16,8 @@
 }
 
 .header-bunny {
-    width: 85px;
-    height: 85px;
+    width: 55px;
+    height: 55px;
     object-fit: contain;
 }
 
@@ -84,7 +84,7 @@
     }
 
     .header-bunny {
-        width: 35px;
+        width: 45px;
     }
 
     .header-logo {

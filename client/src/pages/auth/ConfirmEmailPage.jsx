@@ -1,29 +1,20 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { confirmEmail, resendCode } from '../../services/authService.js';
+
 import authImage from '../../assets/authpic.png';
 import authSmallImage from '../../assets/authpic2.png';
+
 import '../../styles/auth.css';
 
 function ConfirmEmailPage() {
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
-    const [resendCooldown, setResendCooldown] = useState(0);
     const inputsRef = useRef([]);
     const navigate = useNavigate();
     const location = useLocation();
     const email = location.state?.email;
-
-    useEffect(() => {
-        if (resendCooldown <= 0) return;
-
-        const timer = setTimeout(() => {
-            setResendCooldown(prev => prev - 1);
-        }, 1000);
-
-        return () => clearTimeout(timer);
-    }, [resendCooldown]);
 
     const handleCodeChange = (index, value) => {
         const digit = value.replace(/\D/g, '').slice(-1);
@@ -94,16 +85,10 @@ function ConfirmEmailPage() {
             const result = await resendCode(email);
             if (result.message === 'A new confirmation code has been sent.') {
                 setMessage(result.message);
-                setResendCooldown(result.retryAfter || 60);
             } else {
                 setError(result.message || 'Failed to resend confirmation code.');
             }
         } catch (error) {
-            const retryAfter = error.response?.data?.retryAfter;
-            if (error.response?.status === 429 && retryAfter) {
-                setResendCooldown(retryAfter);
-                return;
-            }
             setError(error.response?.data?.message || 'Server error');
         }
     };
@@ -134,7 +119,6 @@ function ConfirmEmailPage() {
                             {Array.from({ length: 6 }).map((_, index) => (
                                 <input
                                     key={index}
-                                    id="code"
                                     ref={(el) => (inputsRef.current[index] = el)}
                                     type="text"
                                     inputMode="numeric"
@@ -151,15 +135,20 @@ function ConfirmEmailPage() {
                         <p className={`confirm-email-error ${error ? 'visible' : ''}`}>
                             {error}
                         </p>
+                        <button
+                            type="submit"
+                            className="confirm-email-submit"
+                        >
+                            Confirm
+                        </button>
                         <p className="confirm-email-success">
                             {message}
                         </p>
-                        <button type="submit" className="confirm-email-submit">Confirm</button>
                     </form>
                     <div className="confirm-email-resend">
                         <span>Didn't receive the code?</span>
-                        <button type="button" onClick={handleResend} disabled={resendCooldown > 0}>
-                            {resendCooldown > 0 ? `Resend code (${resendCooldown}s)` : 'Resend code'}
+                        <button type="button" onClick={handleResend}>
+                            Resend code
                         </button>
                     </div>
                 </div>
