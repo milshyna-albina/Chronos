@@ -15,10 +15,10 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const holidayRoutes = require('./routes/holidayRoutes');
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 
 app.use(cors({
@@ -49,4 +49,4 @@ async function start() {
   });
 }
 
-start();
+void start();
