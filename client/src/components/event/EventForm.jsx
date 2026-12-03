@@ -410,7 +410,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                     </div>
                 </div>
 
-                {!isRecurringEdit && (
+                {showRecurrence && (
                     <div className="event-inline-row">
                         <label className="event-form-label">Repeat:</label>
                         <div className="event-inline-controls">
