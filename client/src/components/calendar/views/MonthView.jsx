@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../styles/calendar/month.css';
+import '../../../styles/calendar/views/month.css';
 
 function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick }) {
     const isMultiDayEvent = (event) => {

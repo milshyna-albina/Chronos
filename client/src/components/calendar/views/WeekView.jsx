@@ -1,4 +1,4 @@
-import '../../../styles/calendar/week.css';
+import '../../../styles/calendar/views/week.css';
 
 function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEventClick }) {
     const formatEventTime = (startDateStr, endDateStr) => {
