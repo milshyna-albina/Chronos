@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getUserById } from '../../services/userService.js';
@@ -50,18 +49,6 @@ function UserProfilePage() {
 
                 {profile && (
                     <section className="profile-card profile-view-card">
-                        <button
-                            type="button"
-                            className="profile-back-button"
-                            onClick={() => window.history.back()}
-                        >
-                            Back
-                        </button>
-
-                        <h1 className="profile-title">
-                            View profile
-                        </h1>
-
                         <div className="profile-avatar-section">
                             <div className="profile-avatar-wrapper">
                                 <img
@@ -73,7 +60,6 @@ function UserProfilePage() {
                         </div>
 
                         <div className="profile-fields profile-view-fields">
-
                             <div className="profile-view-field">
                                 <span className="profile-view-icon profile-username-icon"></span>
                                 <span className="profile-view-value">
@@ -96,19 +82,27 @@ function UserProfilePage() {
                                         : profile.country || 'Not provided'}
                                 </span>
                             </div>
-
                         </div>
 
                         <div className="profile-view-actions">
                             <button
                                 type="button"
-                                className="profile-save-button"
+                                className="profile-save-button profile-edit-profile-button"
                                 onClick={() => navigate('/profile')}
                             >
+                                <span className="profile-action-icon profile-edit-icon"></span>
                                 Edit profile
                             </button>
-                        </div>
 
+                            <button
+                                type="button"
+                                className="profile-close-button"
+                                onClick={() => navigate('/calendar')}
+                            >
+                                <span className="profile-action-icon profile-close-icon"></span>
+                                Close
+                            </button>
+                        </div>
                     </section>
                 )}
             </main>

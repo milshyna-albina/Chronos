@@ -1,9 +1,18 @@
+
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext.js';
-import { updateAvatar, updateUser, deleteUser } from '../../services/userService.js';
+import {
+    updateAvatar,
+    updateUser,
+    deleteUser
+} from '../../services/userService.js';
 import { getAvatarUrl } from '../../utils/avatar.js';
 import { COUNTRIES } from '../../utils/countries.js';
+import {
+    validateRegistrationForm,
+    getEmailError
+} from '../../utils/validation.js';
 import ProfileHeader from '../../components/profile/ProfileHeader.jsx';
 import '../../styles/profile/profile.css';
 
@@ -17,6 +26,7 @@ function ProfilePage() {
     const [country, setCountry] = useState(user?.country || 'UA');
     const [avatar, setAvatar] = useState(null);
     const [isPasswordOpen, setIsPasswordOpen] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
 
     const [oldPassword, setOldPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
@@ -26,16 +36,56 @@ function ProfilePage() {
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
 
-    const [error, setError] = useState('');
+    const [errors, setErrors] = useState({
+        login: '',
+        email: '',
+        general: ''
+    });
 
-    const handleFieldChange = (setter, value) => {
+    const handleFieldChange = (setter, value, field) => {
         setter(value);
-        setError('');
+
+        setErrors((prev) => ({
+            ...prev,
+            [field]: '',
+            general: ''
+        }));
     };
 
     const handleUpdate = async (e) => {
         e.preventDefault();
-        setError('');
+
+        if (isSaving) return;
+
+        const validationErrors = validateRegistrationForm(
+            userLogin,
+            email,
+            '',
+            ''
+        );
+
+        const emailError = getEmailError(email);
+
+        if (emailError) {
+            validationErrors.email = emailError;
+        }
+
+        if (validationErrors.login || validationErrors.email) {
+            setErrors({
+                login: validationErrors.login || '',
+                email: validationErrors.email || '',
+                general: ''
+            });
+            return;
+        }
+
+        setErrors({
+            login: '',
+            email: '',
+            general: ''
+        });
+
+        setIsSaving(true);
 
         try {
             const result = await updateUser({
@@ -48,6 +98,7 @@ function ProfilePage() {
 
             if (avatar) {
                 const avatarResult = await updateAvatar(avatar);
+
                 updatedUser = {
                     ...updatedUser,
                     avatarPath: avatarResult.avatarPath
@@ -55,36 +106,53 @@ function ProfilePage() {
             }
 
             login(updatedUser);
-            setAvatar(null);
-        } catch (error) {
-            setError(error.response?.data?.message || 'Server error');
+            navigate(-1);
+        } catch (err) {
+            setErrors((prev) => ({
+                ...prev,
+                general:
+                    err.response?.data?.message ||
+                    err.message ||
+                    'Server error'
+            }));
+        } finally {
+            setIsSaving(false);
         }
     };
 
+    const handleCancel = () => {
+        navigate(-1);
+    };
+
     const handleDelete = async () => {
-        const confirmed = window.confirm('Are you sure you want to delete your account?');
+        const confirmed = window.confirm(
+            'Are you sure you want to delete your account?'
+        );
 
         if (!confirmed) return;
 
         try {
             await deleteUser();
             await logout();
-        } catch (error) {
-            setError(error.response?.data?.message || 'Server error');
+        } catch (err) {
+            setErrors((prev) => ({
+                ...prev,
+                general: err.response?.data?.message || 'Server error'
+            }));
         }
-    };
-
-    const handleCancel = () => {
-        navigate('/calendar');
     };
 
     const handlePasswordChange = (value, setValue, setShowPassword) => {
         setValue(value);
-        setError('');
 
         if (!value) {
             setShowPassword(false);
         }
+
+        setErrors((prev) => ({
+            ...prev,
+            general: ''
+        }));
     };
 
     return (
@@ -93,24 +161,21 @@ function ProfilePage() {
 
             <main className="profile-main">
                 <form
+                    noValidate
                     className={`profile-card ${isPasswordOpen ? 'password-open' : ''}`}
                     onSubmit={handleUpdate}
                 >
-                    <button
-                        type="button"
-                        className="profile-back-button"
-                        onClick={() => window.history.back()}
-                    >
-                        Back
-                    </button>
-
-                    <h1 className="profile-title">Edit profile</h1>
+                    <h1 className="profile-title">Edit</h1>
 
                     <div className="profile-avatar-section">
                         <div className="profile-avatar-wrapper">
                             <img
                                 className="avatar profile-edit-avatar"
-                                src={avatar ? URL.createObjectURL(avatar) : getAvatarUrl(user?.avatarPath)}
+                                src={
+                                    avatar
+                                        ? URL.createObjectURL(avatar)
+                                        : getAvatarUrl(user?.avatarPath)
+                                }
                                 alt="Avatar"
                             />
 
@@ -127,8 +192,11 @@ function ProfilePage() {
                                 type="file"
                                 accept="image/*"
                                 onChange={(e) => {
-                                    setAvatar(e.target.files[0] || null);
-                                    setError('');
+                                    setAvatar(e.target.files?.[0] || null);
+                                    setErrors((prev) => ({
+                                        ...prev,
+                                        general: ''
+                                    }));
                                 }}
                             />
                         </div>
@@ -137,24 +205,48 @@ function ProfilePage() {
                     <div className="profile-fields">
                         <div className="profile-field">
                             <label htmlFor="profile-login">Username</label>
-                            <input
-                                id="profile-login"
-                                type="text"
-                                value={userLogin}
-                                onChange={(e) => handleFieldChange(setUserLogin, e.target.value)}
-                                required
-                            />
+                            <div className="profile-field-control">
+                                <input
+                                    id="profile-login"
+                                    type="text"
+                                    value={userLogin}
+                                    className={errors.login ? 'input-error' : ''}
+                                    onChange={(e) =>
+                                        handleFieldChange(
+                                            setUserLogin,
+                                            e.target.value,
+                                            'login'
+                                        )
+                                    }
+                                    required
+                                />
+                                <p className="profile-field-error">
+                                    {errors.login}
+                                </p>
+                            </div>
                         </div>
 
                         <div className="profile-field">
                             <label htmlFor="profile-email">Email address</label>
-                            <input
-                                id="profile-email"
-                                type="email"
-                                value={email}
-                                onChange={(e) => handleFieldChange(setEmail, e.target.value)}
-                                required
-                            />
+                            <div className="profile-field-control">
+                                <input
+                                    id="profile-email"
+                                    type="email"
+                                    value={email}
+                                    className={errors.email ? 'input-error' : ''}
+                                    onChange={(e) =>
+                                        handleFieldChange(
+                                            setEmail,
+                                            e.target.value,
+                                            'email'
+                                        )
+                                    }
+                                    required
+                                />
+                                <p className="profile-field-error">
+                                    {errors.email}
+                                </p>
+                            </div>
                         </div>
 
                         <div className="profile-field">
@@ -164,7 +256,9 @@ function ProfilePage() {
                                 <select
                                     id="profile-country"
                                     value={country}
-                                    onChange={(e) => handleFieldChange(setCountry, e.target.value)}
+                                    onChange={(e) =>
+                                        setCountry(e.target.value)
+                                    }
                                 >
                                     {COUNTRIES.map((c) => (
                                         <option key={c.code} value={c.code}>
@@ -182,10 +276,12 @@ function ProfilePage() {
                         <button
                             type="button"
                             className="profile-password-toggle"
-                            onClick={() => setIsPasswordOpen(prev => !prev)}
+                            onClick={() => setIsPasswordOpen((prev) => !prev)}
                         >
                             <span>Change password</span>
-                            <span className={`profile-password-arrow ${isPasswordOpen ? 'open' : ''}`} />
+                            <span
+                                className={`profile-password-arrow ${isPasswordOpen ? 'open' : ''}`}
+                            />
                         </button>
 
                         {isPasswordOpen && (
@@ -199,19 +295,27 @@ function ProfilePage() {
                                             type={showOldPassword ? 'text' : 'password'}
                                             placeholder="Enter your old password here..."
                                             value={oldPassword}
-                                            onChange={(e) => handlePasswordChange(
-                                                e.target.value,
-                                                setOldPassword,
-                                                setShowOldPassword
-                                            )}
+                                            onChange={(e) =>
+                                                handlePasswordChange(
+                                                    e.target.value,
+                                                    setOldPassword,
+                                                    setShowOldPassword
+                                                )
+                                            }
                                         />
 
                                         {oldPassword.length > 0 && (
                                             <button
                                                 type="button"
                                                 className={`password-toggle ${showOldPassword ? 'eye-open' : 'eye-closed'}`}
-                                                onClick={() => setShowOldPassword(prev => !prev)}
-                                                aria-label={showOldPassword ? 'Hide password' : 'Show password'}
+                                                onClick={() =>
+                                                    setShowOldPassword((prev) => !prev)
+                                                }
+                                                aria-label={
+                                                    showOldPassword
+                                                        ? 'Hide password'
+                                                        : 'Show password'
+                                                }
                                             />
                                         )}
                                     </div>
@@ -226,46 +330,70 @@ function ProfilePage() {
                                             type={showNewPassword ? 'text' : 'password'}
                                             placeholder="Enter new password here..."
                                             value={newPassword}
-                                            onChange={(e) => handlePasswordChange(
-                                                e.target.value,
-                                                setNewPassword,
-                                                setShowNewPassword
-                                            )}
+                                            onChange={(e) =>
+                                                handlePasswordChange(
+                                                    e.target.value,
+                                                    setNewPassword,
+                                                    setShowNewPassword
+                                                )
+                                            }
                                         />
 
                                         {newPassword.length > 0 && (
                                             <button
                                                 type="button"
                                                 className={`password-toggle ${showNewPassword ? 'eye-open' : 'eye-closed'}`}
-                                                onClick={() => setShowNewPassword(prev => !prev)}
-                                                aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                                                onClick={() =>
+                                                    setShowNewPassword((prev) => !prev)
+                                                }
+                                                aria-label={
+                                                    showNewPassword
+                                                        ? 'Hide password'
+                                                        : 'Show password'
+                                                }
                                             />
                                         )}
                                     </div>
                                 </div>
 
                                 <div className="profile-field">
-                                    <label htmlFor="password-confirmation">New password confirmation</label>
+                                    <label htmlFor="password-confirmation">
+                                        New password confirmation
+                                    </label>
 
                                     <div className="profile-password-input-group">
                                         <input
                                             id="password-confirmation"
-                                            type={showPasswordConfirmation ? 'text' : 'password'}
+                                            type={
+                                                showPasswordConfirmation
+                                                    ? 'text'
+                                                    : 'password'
+                                            }
                                             placeholder="Enter new password here..."
                                             value={passwordConfirmation}
-                                            onChange={(e) => handlePasswordChange(
-                                                e.target.value,
-                                                setPasswordConfirmation,
-                                                setShowPasswordConfirmation
-                                            )}
+                                            onChange={(e) =>
+                                                handlePasswordChange(
+                                                    e.target.value,
+                                                    setPasswordConfirmation,
+                                                    setShowPasswordConfirmation
+                                                )
+                                            }
                                         />
 
                                         {passwordConfirmation.length > 0 && (
                                             <button
                                                 type="button"
                                                 className={`password-toggle ${showPasswordConfirmation ? 'eye-open' : 'eye-closed'}`}
-                                                onClick={() => setShowPasswordConfirmation(prev => !prev)}
-                                                aria-label={showPasswordConfirmation ? 'Hide password' : 'Show password'}
+                                                onClick={() =>
+                                                    setShowPasswordConfirmation(
+                                                        (prev) => !prev
+                                                    )
+                                                }
+                                                aria-label={
+                                                    showPasswordConfirmation
+                                                        ? 'Hide password'
+                                                        : 'Show password'
+                                                }
                                             />
                                         )}
                                     </div>
@@ -274,21 +402,27 @@ function ProfilePage() {
                         )}
                     </div>
 
-                    {error && <p className="profile-message profile-error">{error}</p>}
+                    {errors.general && (
+                        <p className="profile-message profile-error">
+                            {errors.general}
+                        </p>
+                    )}
 
                     <div className="profile-actions">
                         <button
                             type="submit"
                             className="profile-save-button"
+                            disabled={isSaving}
                         >
                             <span className="profile-save-icon"></span>
-                            Save changes
+                            {isSaving ? 'Saving...' : 'Save changes'}
                         </button>
 
                         <button
                             type="button"
                             className="profile-cancel-button"
                             onClick={handleCancel}
+                            disabled={isSaving}
                         >
                             <span className="profile-cancel-icon"></span>
                             Cancel
