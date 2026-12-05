@@ -1,20 +1,31 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { confirmEmail, resendCode } from '../../services/authService.js';
-
 import authImage from '../../assets/authpic.png';
 import authSmallImage from '../../assets/authpic2.png';
-
 import '../../styles/auth.css';
 
 function ConfirmEmailPage() {
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
+    const [resendCooldown, setResendCooldown] = useState(0);
     const inputsRef = useRef([]);
     const navigate = useNavigate();
     const location = useLocation();
     const email = location.state?.email;
+
+    useEffect(() => {
+        if (resendCooldown <= 0) {
+            return;
+        }
+
+        const timer = setInterval(() => {
+            setResendCooldown(prev => Math.max(prev - 1, 0));
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [resendCooldown]);
 
     const handleCodeChange = (index, value) => {
         const digit = value.replace(/\D/g, '').slice(-1);
@@ -75,21 +86,30 @@ function ConfirmEmailPage() {
     };
 
     const handleResend = async () => {
+        if (resendCooldown > 0) {
+            return;
+        }
+
         setError('');
         setMessage('');
+
         if (!email) {
             setError('Email not found.');
             return;
         }
+
         try {
             const result = await resendCode(email);
-            if (result.message === 'A new confirmation code has been sent.') {
-                setMessage(result.message);
-            } else {
-                setError(result.message || 'Failed to resend confirmation code.');
-            }
+
+            setMessage(result.message || 'A new confirmation code has been sent.');
+            setResendCooldown(60);
         } catch (error) {
-            setError(error.response?.data?.message || 'Server error');
+            if (error.response?.status === 429) {
+                setError(error.response?.data?.message || 'Too many requests. Please try again later.');
+                setResendCooldown(60);
+            } else {
+                setError(error.response?.data?.message || 'Server error');
+            }
         }
     };
 
@@ -147,8 +167,14 @@ function ConfirmEmailPage() {
                     </form>
                     <div className="confirm-email-resend">
                         <span>Didn't receive the code?</span>
-                        <button type="button" onClick={handleResend}>
-                            Resend code
+                        <button
+                            type="button"
+                            onClick={handleResend}
+                            disabled={resendCooldown > 0}
+                        >
+                            {resendCooldown > 0
+                                ? `Resend code (${resendCooldown}s)`
+                                : 'Resend code'}
                         </button>
                     </div>
                 </div>
