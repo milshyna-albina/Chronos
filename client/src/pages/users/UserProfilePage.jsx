@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useAuthContext } from '../../context/AuthContext.js';
 import { getUserById } from '../../services/userService.js';
 import { getAvatarUrl } from '../../utils/avatar.js';
 import { COUNTRIES } from '../../utils/countries.js';
@@ -11,6 +12,7 @@ function UserProfilePage() {
 
     const [profile, setProfile] = useState(null);
     const [error, setError] = useState('');
+    const { user, logout } = useAuthContext();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -32,7 +34,7 @@ function UserProfilePage() {
 
     return (
         <div className="profile-page">
-            <ProfileHeader user={profile} />
+            <ProfileHeader user={user} onLogout={logout} />
 
             <main className="profile-main">
                 {error && (

@@ -157,7 +157,7 @@ function ProfilePage() {
 
     return (
         <div className="profile-page">
-            <ProfileHeader user={user} />
+            <ProfileHeader user={user} onLogout={logout} />
 
             <main className="profile-main">
                 <form
