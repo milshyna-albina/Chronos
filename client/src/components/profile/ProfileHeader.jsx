@@ -1,13 +1,14 @@
+import { Link } from 'react-router-dom';
 import { getAvatarUrl } from '../../utils/avatar.js';
 import '../../styles/profile/header_profile.css';
 
 function ProfileHeader({ user }) {
     return (
         <header className="profile-header">
-            <div className="profile-header-left">
+            <Link to="/calendar" className="profile-header-left">
                 <span className="profile-header-logo"></span>
                 <span className="profile-header-brand"></span>
-            </div>
+            </Link>
 
             <div className="profile-header-right">
                 <div className="profile-header-user">
