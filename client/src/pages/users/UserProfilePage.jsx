@@ -1,12 +1,18 @@
+
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { getUserById } from '../../services/userService.js';
 import { getAvatarUrl } from '../../utils/avatar.js';
+import { COUNTRIES } from '../../utils/countries.js';
+import ProfileHeader from '../../components/profile/ProfileHeader.jsx';
+import '../../styles/profile/profile.css';
 
 function UserProfilePage() {
     const { id } = useParams();
+
     const [profile, setProfile] = useState(null);
     const [error, setError] = useState('');
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -21,21 +27,91 @@ function UserProfilePage() {
         fetchUser();
     }, [id]);
 
+    const countryName = COUNTRIES.find(
+        country => country.code === profile?.country
+    );
+
     return (
-        <div>
-            <h1>User profile</h1>
+        <div className="profile-page">
+            <ProfileHeader user={profile} />
 
-            {profile && (
-                <div>
-                    <img src={getAvatarUrl(profile.avatarPath)} alt="Avatar" width="100" height="100" />
-                    <p>Login: {profile.login}</p>
-                    <p>Email: {profile.email}</p>
-                </div>
-            )}
+            <main className="profile-main">
+                {error && (
+                    <p className="profile-message profile-error">
+                        {error}
+                    </p>
+                )}
 
-            {error && <p>{error}</p>}
+                {!profile && !error && (
+                    <p className="profile-message">
+                        Loading profile...
+                    </p>
+                )}
 
-            <button onClick={() => window.history.back()}>Back</button>
+                {profile && (
+                    <section className="profile-card profile-view-card">
+                        <button
+                            type="button"
+                            className="profile-back-button"
+                            onClick={() => window.history.back()}
+                        >
+                            Back
+                        </button>
+
+                        <h1 className="profile-title">
+                            View profile
+                        </h1>
+
+                        <div className="profile-avatar-section">
+                            <div className="profile-avatar-wrapper">
+                                <img
+                                    className="avatar profile-edit-avatar"
+                                    src={getAvatarUrl(profile.avatarPath)}
+                                    alt="Avatar"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="profile-fields profile-view-fields">
+
+                            <div className="profile-view-field">
+                                <span className="profile-view-icon profile-username-icon"></span>
+                                <span className="profile-view-value">
+                                    {profile.login}
+                                </span>
+                            </div>
+
+                            <div className="profile-view-field">
+                                <span className="profile-view-icon profile-email-icon"></span>
+                                <span className="profile-view-value">
+                                    {profile.email || 'Not provided'}
+                                </span>
+                            </div>
+
+                            <div className="profile-view-field">
+                                <span className="profile-view-icon profile-country-icon"></span>
+                                <span className="profile-view-value">
+                                    {countryName
+                                        ? `${countryName.name} (${countryName.code})`
+                                        : profile.country || 'Not provided'}
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div className="profile-view-actions">
+                            <button
+                                type="button"
+                                className="profile-save-button"
+                                onClick={() => navigate('/profile')}
+                            >
+                                Edit profile
+                            </button>
+                        </div>
+
+                    </section>
+                )}
+            </main>
         </div>
     );
 }
