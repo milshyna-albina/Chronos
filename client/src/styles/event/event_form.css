@@ -1,6 +1,8 @@
 .event-page-shell {
     min-height: 100vh;
-    background-color: var(--bg-page);
+    background-image: url('../../assets/background.png');
+    background-repeat: repeat;
+    background-size: 1200px;
     display: flex;
     flex-direction: column;
 }
@@ -563,7 +565,8 @@
 }
 
 .repeat-until-input {
-    padding: 10px;
+    height: 35px;
+    padding: 5px 10px;
     background-color: var(--bg-weekday);
     border: 2px solid var(--border-divider);
     border-radius: 10px;

@@ -592,6 +592,9 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                                 void fetchCalendarData();
                             }}
                             onCancel={() => {
+                                if (editingEvent) {
+                                    setViewingEvent(editingEvent);
+                                }
                                 setSelectedDate(null);
                                 setHasSelectedTime(false);
                                 setEditingEvent(null);

@@ -1,0 +1,57 @@
+.year-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.year-month-card {
+    background-color: rgba(255, 249, 251, 0.5);
+    border: 2px solid var(--border-primary);
+    border-radius: 10px;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+}
+
+.year-month-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+    cursor: pointer;
+}
+
+.year-month-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.year-weekday-header {
+    font-size: 10px;
+    color: var(--border-primary);
+    text-align: center;
+}
+
+.year-day-cell {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.year-day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.year-day-today .year-day-number {
+    background-color: var(--border-primary);
+    color: #ffffff;
+    font-weight: 600;
+}

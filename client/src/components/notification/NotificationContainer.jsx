@@ -1,4 +1,6 @@
 import { useNotificationContext } from '../../context/NotificationContext.js';
+import { formatDateTime } from '../../utils/event.js';
+import '../../styles/calendar/notification.css';
 
 function NotificationContainer() {
     const { notifications, removeNotification, clearNotifications } = useNotificationContext();
@@ -7,18 +9,25 @@ function NotificationContainer() {
     }
 
     return (
-        <div>
+        <div className="notification-container">
             {notifications.length > 1 && (
-                <button type="button" onClick={clearNotifications}>Clear all</button>
+                <div className="notification-header">
+                    <button type="button" className="notification-clear-btn" onClick={clearNotifications}>Clear all</button>
+                </div>
             )}
 
             {notifications.map((item) => (
-                <div key={item.id}>
-                    <div>
-                        {item.message}
-                        {item.event?.startDate && (<p>Start: {new Date(item.event.startDate).toLocaleString()}</p>)}
+                <div key={item.id} className="notification-toast">
+                    <span className="notification-icon" />
+                    <div className="notification-content">
+                        <p className="notification-message">{item.message}</p>
+                        {item.event?.startDate && (
+                            <p className="notification-time">{formatDateTime(item.event.startDate)}</p>
+                        )}
                     </div>
-                    <button type="button" onClick={() => removeNotification(item.id)}>Close</button>
+                    <button type="button" className="notification-close-btn" title="Close" onClick={() => removeNotification(item.id)}>
+                        <span className="notification-close-icon" />
+                    </button>
                 </div>
             ))}
         </div>
