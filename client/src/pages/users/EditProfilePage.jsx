@@ -417,7 +417,7 @@ function EditProfilePage() {
                     <div className="profile-actions">
                         <button type="submit" className="profile-save-button" disabled={isSaving}>
                             <span className="profile-save-icon"></span>
-                            Save changes
+                            Save
                         </button>
 
                         <button type="button" className="profile-cancel-button" onClick={handleCancel} disabled={isSaving}>

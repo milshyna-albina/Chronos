@@ -81,3 +81,25 @@ html, body {
   border-radius: 50%;
   object-fit: cover;
 }
+
+.event-type-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.event-type-icon-arrangement {
+  background-image: url('../assets/arrangement.png');
+}
+
+.event-type-icon-task {
+  background-image: url('../assets/task.png');
+}
+
+.event-type-icon-reminder {
+  background-image: url('../assets/reminder.png');
+}

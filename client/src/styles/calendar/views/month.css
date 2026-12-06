@@ -48,17 +48,18 @@
 
 .month-cell {
     vertical-align: top;
-    padding: 5px;
+    padding: 5px 5px 0;
     cursor: pointer;
 }
 
 .month-cell-empty-week {
     height: 100px;
+    padding-bottom: 5px;
 }
 
 .month-lane-cell {
     vertical-align: top;
-    padding: 2px 4px;
+    padding: 0 5px;
 }
 
 .month-lane-cell-last {
@@ -88,14 +89,21 @@
 }
 
 .month-event {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     margin: 2px;
     padding: 2px 8px;
     border-radius: 5px;
     color: var(--bg-surface);
     font-size: 13px;
     line-height: 18px;
-    white-space: nowrap;
+    cursor: pointer;
+}
+
+.month-event-name {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    cursor: pointer;
+    white-space: nowrap;
 }

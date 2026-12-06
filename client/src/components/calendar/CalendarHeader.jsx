@@ -5,6 +5,7 @@ import '../../styles/calendar/header_calendar.css';
 
 function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onViewModeChange, onSelectEvent, onViewProfile, onLogout, onToggleSidebar }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
     const userMenuRef = useRef(null);
 
     useEffect(() => {
@@ -20,30 +21,49 @@ function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onView
     }, []);
 
     return (
-        <header className="calendar-header">
+        <header className={`calendar-header${isSearchOpen ? ' search-active' : ''}`}>
             <div className="calendar-header-left">
-                <button className="calendar-header-menu" onClick={onToggleSidebar} />
+                <button type="button" className="calendar-header-menu" onClick={onToggleSidebar} />
                 <span className="calendar-header-logo"></span>
                 <span className="calendar-header-brand"></span>
             </div>
 
-            <div className="calendar-header-nav">
-                <button type="button" className="calendar-today-btn" onClick={onToday}>Today</button>
-                <div className="calendar-nav-arrows">
-                    <button type="button" className="calendar-nav-arrow" onClick={onPrev}>&lt;</button>
-                    <button type="button" className="calendar-nav-arrow" onClick={onNext}>&gt;</button>
+            {isSearchOpen ? (
+                <EventSearch
+                    isActive={isSearchOpen}
+                    onClose={() => setIsSearchOpen(false)}
+                    onSelectEvent={onSelectEvent}
+                />
+            ) : (
+                <div className="calendar-header-nav">
+                    <button type="button" className="calendar-today-btn" onClick={onToday}>Today</button>
+                    <div className="calendar-nav-arrows">
+                        <button type="button" className="calendar-nav-arrow" onClick={onPrev}>&lt;</button>
+                        <button type="button" className="calendar-nav-arrow" onClick={onNext}>&gt;</button>
+                    </div>
+                    <h2 className="calendar-header-title">{title}</h2>
                 </div>
-                <h2 className="calendar-header-title">{title}</h2>
-            </div>
+            )}
 
             <div className="calendar-header-right">
-                <EventSearch onSelectEvent={onSelectEvent} />
+                {!isSearchOpen && (
+                    <>
+                        <button
+                            type="button"
+                            className="event-search-toggle"
+                            title="Search"
+                            onClick={() => setIsSearchOpen(true)}
+                        >
+                            <span className="event-search-icon"></span>
+                        </button>
 
-                <select className="calendar-view-select" value={viewMode} onChange={(e) => onViewModeChange(e.target.value)}>
-                    <option value="week">Week</option>
-                    <option value="month">Month</option>
-                    <option value="year">Year</option>
-                </select>
+                        <select className="calendar-view-select" value={viewMode} onChange={(e) => onViewModeChange(e.target.value)}>
+                            <option value="week">Week</option>
+                            <option value="month">Month</option>
+                            <option value="year">Year</option>
+                        </select>
+                    </>
+                )}
 
                 <div className="calendar-header-user" ref={userMenuRef}>
                     <div className="calendar-header-user-info">
@@ -51,16 +71,16 @@ function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onView
                         {user && <span className="calendar-header-email">{user.email}</span>}
                     </div>
                     {user && (
-                        <img className="avatar calendar-header-avatar" src={getAvatarUrl(user.avatarPath)} onClick={() => setIsMenuOpen(prev => !prev)} />
+                        <img className="avatar calendar-header-avatar" src={getAvatarUrl(user.avatarPath)} alt="" onClick={() => setIsMenuOpen(prev => !prev)} />
                     )}
 
                     {isMenuOpen && (
                         <div className="calendar-user-menu">
-                            <button className="calendar-user-menu-item" onClick={() => { setIsMenuOpen(false); onViewProfile(); }}>
+                            <button type="button" className="calendar-user-menu-item" onClick={() => { setIsMenuOpen(false); onViewProfile(); }}>
                                 <span className="calendar-user-menu-icon calendar-user-menu-icon-profile"></span>
                                 <span>View profile</span>
                             </button>
-                            <button className="calendar-user-menu-item" onClick={() => { setIsMenuOpen(false); onLogout(); }}>
+                            <button type="button" className="calendar-user-menu-item" onClick={() => { setIsMenuOpen(false); onLogout(); }}>
                                 <span className="calendar-user-menu-icon calendar-user-menu-icon-logout"></span>
                                 <span>Log out</span>
                             </button>

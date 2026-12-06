@@ -1,6 +1,11 @@
 import '../../../styles/calendar/views/week.css';
 
 function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEventClick }) {
+    const getEventTypeClass = (type) => {
+        const normalized = String(type || 'arrangement').toLowerCase();
+        return `event-type-icon event-type-icon-${normalized}`;
+    };
+
     const formatEventTime = (startDateStr, endDateStr) => {
         const start = new Date(startDateStr);
         const end = new Date(endDateStr);
@@ -122,7 +127,10 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
                                             backgroundColor: event.displayColor
                                         }}
                                         onClick={(e) => {e.stopPropagation();onEventClick(e, event);}}>
-                                        <div className="week-event-title">{event.name}</div>
+                                        <div className="week-event-title">
+                                            <span className={getEventTypeClass(event.type)} title={event.type} />
+                                            <span className="week-event-title-text">{event.name}</span>
+                                        </div>
                                         <div className="week-event-time">
                                             {formatEventTime(event.startDate, event.endDate)}
                                         </div>

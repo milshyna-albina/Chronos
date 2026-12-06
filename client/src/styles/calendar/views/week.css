@@ -127,3 +127,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.week-event-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.week-event-title-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+

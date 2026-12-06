@@ -2,6 +2,11 @@ import React from 'react';
 import '../../../styles/calendar/views/month.css';
 
 function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick }) {
+    const getEventTypeClass = (type) => {
+        const normalized = String(type).toLowerCase();
+        return `event-type-icon event-type-icon-${normalized}`;
+    };
+
     const isMultiDayEvent = (event) => {
         const start = new Date(event.startDate);
         const end = new Date(event.endDate);
@@ -12,8 +17,9 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
     const renderEvents = (dayObj) => {
         return getEventsForDay(dayObj.fullDate).filter(event => !isMultiDayEvent(event))
             .map(event => (
-                <div key={event.id}  className="month-event" onClick={(e) => onEventClick(e, event)} style={{ backgroundColor: event.displayColor }}>
-                    {event.type} {event.name}
+                <div key={event.id} className="month-event" onClick={(e) => onEventClick(e, event)} style={{ backgroundColor: event.displayColor }}>
+                    <span className={getEventTypeClass(event.type)} title={event.type} />
+                    <span className="month-event-name">{event.name}</span>
                 </div>
             ));
     };
@@ -116,7 +122,8 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
                             cells.push(
                                 <td key={`event-${event.id}`} className={`month-lane-cell ${isLastLane ? 'month-lane-cell-last' : ''}`} colSpan={span}>
                                     <div className="month-event" style={{ backgroundColor: event.displayColor }} onClick={(e) => onEventClick(e, event)}>
-                                        {event.type} {event.name}
+                                        <span className={getEventTypeClass(event.type)} title={event.type} />
+                                        <span className="month-event-name">{event.name}</span>
                                     </div>
                                 </td>
                             );

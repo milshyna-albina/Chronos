@@ -58,6 +58,9 @@ const searchUserEvents = async (userId, query, limit = 10) => {
     ]
   })
     .populate('calendarId', 'name color')
+    .populate('createdBy', 'login email avatarPath')
+    .populate('participants.user', 'login email avatarPath')
+    .populate('tags')
     .limit(limit * 2);
 
   const matchedOverrides = await Event.find({
@@ -87,6 +90,9 @@ const searchUserEvents = async (userId, query, limit = 10) => {
     ]
   })
     .populate('calendarId', 'name color')
+    .populate('createdBy', 'login email avatarPath')
+    .populate('participants.user', 'login email avatarPath')
+    .populate('tags')
     .limit(limit * 2);
 
   const parentIdsFromOverrides = [
@@ -95,6 +101,9 @@ const searchUserEvents = async (userId, query, limit = 10) => {
   const parentSeriesDocs = parentIdsFromOverrides.length > 0
     ? await Event.find({ _id: { $in: parentIdsFromOverrides } })
       .populate('calendarId', 'name color')
+      .populate('createdBy', 'login email avatarPath')
+      .populate('participants.user', 'login email avatarPath')
+      .populate('tags')
     : [];
   const parentSeriesMap = new Map(parentSeriesDocs.map(doc => [doc._id.toString(), doc]));
   const recurringIds = matchedRawEvents
@@ -102,6 +111,9 @@ const searchUserEvents = async (userId, query, limit = 10) => {
     .map(e => e._id);
   const seriesOverrides = recurringIds.length > 0
     ? await Event.find({ recurringEventId: { $in: recurringIds } })
+      .populate('createdBy', 'login email avatarPath')
+      .populate('participants.user', 'login email avatarPath')
+      .populate('tags')
     : [];
   const overridesBySeries = new Map();
   seriesOverrides.forEach(ov => {
