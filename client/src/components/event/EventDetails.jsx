@@ -81,26 +81,24 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
                                 </div>
                             )}
 
-                            <div className="event-details-row">
-                                {event.calendarName && (
-                                    <div className="event-details-item">
-                                        <span className="event-details-label">Calendar</span>
-                                        <div className="event-details-calendar-wrap">
-                                            {eventSwatchColor && (
-                                                <span
-                                                    className="event-details-color-swatch"
-                                                    style={{ backgroundColor: eventSwatchColor }}
-                                                />
-                                            )}
-                                            <span className="event-details-value">{event.calendarName}</span>
-                                        </div>
-                                    </div>
-                                )}
+                            {event.calendarName && (
+                              <div className="event-details-item">
+                                  <span className="event-details-label">Calendar</span>
+                                  <div className="event-details-calendar-wrap">
+                                      {eventSwatchColor && (
+                                        <span
+                                          className="event-details-color-swatch"
+                                          style={{ backgroundColor: eventSwatchColor }}
+                                        />
+                                      )}
+                                      <span className="event-details-value">{event.calendarName}</span>
+                                  </div>
+                              </div>
+                            )}
 
-                                <div className="event-details-item">
-                                    <span className="event-details-label">Type</span>
-                                    <span className="event-details-type-badge">{event.type}</span>
-                                </div>
+                            <div className="event-details-item">
+                                <span className="event-details-label">Type</span>
+                                <span className="event-details-type-badge">{event.type}</span>
                             </div>
 
                             <div className="event-details-meta-list">
@@ -138,7 +136,7 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
 
                             {event.tags && event.tags.length > 0 && (
                                 <div className="event-details-item">
-                                    <span className="event-details-label">Categories</span>
+                                    <span className="event-details-label">Tags</span>
                                     <div className="event-details-tags">
                                         {event.tags.map(tag => (
                                             <div key={tag.id || tag.name} className="event-details-tag">

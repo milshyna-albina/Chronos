@@ -1,12 +1,12 @@
 .share-modal-card {
     width: 550px;
-    min-height: 650px;
-    max-height: calc(100vh - 32px);
+    height: max-content;
     max-width: calc(100vw - 32px);
     background-image: url('../../assets/card.png');
     background-size: 100% 100%;
     background-repeat: no-repeat;
     padding: 130px 80px 50px 80px;
+    margin: auto;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -29,10 +29,12 @@
 .share-invite-row {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 5px;
 }
 
 .share-input-wrapper {
+    min-width: 200px;
     flex: 1;
     display: flex;
     align-items: center;
@@ -161,20 +163,29 @@
 }
 
 .share-btn-primary {
-    padding: 7px 25px;
+    width: 113px;
+    padding: 8px 25px;
     background-color: var(--border-primary);
     border: 2px solid var(--border-primary);
     border-radius: 10px;
     color: #ffffff;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     cursor: pointer;
+}
+
+.share-btn-primary:hover {
+    background-color: var(--bg-hover-dark);
 }
 
 .share-btn-primary:disabled {
     opacity: 0.7;
     cursor: default;
+}
+
+.share-btn-primary:disabled:hover {
+    background-color: var(--border-primary);
 }
 
 .share-link-box {
@@ -192,6 +203,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 5px;
 }
 
 .share-link-info {
@@ -278,7 +290,7 @@
     flex: 1;
     max-height: 145px;
     overflow-y: auto;
-    padding: 10px 15px;
+    padding: 10px 5px 10px 15px;
     background-color: var(--bg-weekday);
     border-radius: 10px;
     display: flex;
@@ -291,6 +303,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
 }
 
 .share-member-left {
@@ -339,6 +352,7 @@
     font-size: 11px;
     font-weight: 500;
     color: var(--text-primary);
+    margin-right: 10px;
 }
 
 .share-modal-footer {
@@ -360,6 +374,10 @@
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
+}
+
+.share-modal-cancel:hover {
+    background-color: var(--bg-hover);
 }
 
 .share-modal-cancel-icon {
@@ -475,6 +493,7 @@
 }
 
 .link-delete-btn {
+    width: 113px;
     border: none;
     background: transparent;
     padding: 0;

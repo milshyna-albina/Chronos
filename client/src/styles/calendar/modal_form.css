@@ -1,18 +1,15 @@
 .calendar-form-card {
     width: 550px;
-    height: 600px;
+    height: max-content;
     max-width: calc(100vw - 32px);
     background-image: url('../../assets/card.png');
     background-size: 100% 100%;
     background-repeat: no-repeat;
     padding: 120px 100px 60px 100px;
+    margin: auto;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-}
-
-.calendar-form-card-compact {
-    height: 500px;
 }
 
 .calendar-form-title {
@@ -82,7 +79,8 @@
 .calendar-color-picker {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
     margin-top: 2px;
 }
 
@@ -96,6 +94,10 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+}
+
+.calendar-color-swatch:hover {
+    border: 1px solid var(--bg-surface);
 }
 
 .calendar-color-swatch-active {
@@ -151,6 +153,7 @@
 }
 
 .calendar-form-submit {
+    width: 120px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -163,6 +166,10 @@
     font-size: 15px;
     font-weight: 500;
     cursor: pointer;
+}
+
+.calendar-form-submit:hover {
+    background-color: var(--bg-hover-dark);
 }
 
 .calendar-form-submit-icon {
@@ -187,6 +194,10 @@
     font-size: 15px;
     font-weight: 500;
     cursor: pointer;
+}
+
+.calendar-form-cancel:hover {
+    background-color: var(--bg-hover);
 }
 
 .calendar-form-cancel-icon {

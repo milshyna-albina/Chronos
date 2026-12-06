@@ -110,7 +110,7 @@ function CalendarForm({ calendar, onSubmit, onCancel }) {
                 <div className="calendar-form-actions">
                     <button type="submit" className="calendar-form-submit">
                         <span className="calendar-form-submit-icon"></span>
-                        <span>Save changes</span>
+                        <span>Save</span>
                     </button>
 
                     <button className="calendar-form-cancel" onClick={onCancel}>

@@ -28,7 +28,7 @@ function TagForm({ tag, onSubmit, onCancel }) {
             });
         } catch (err) {
             const rawMessage = err.response?.data?.message;
-            const message = typeof rawMessage === 'string' ? rawMessage : (err.message || 'Failed to save category.');
+            const message = typeof rawMessage === 'string' ? rawMessage : (err.message || 'Failed to save tag.');
 
             const lower = message.toLowerCase();
 
@@ -44,16 +44,16 @@ function TagForm({ tag, onSubmit, onCancel }) {
 
     return (
         <div className="calendar-modal-overlay">
-            <form className="calendar-form-card calendar-form-card-compact" onSubmit={handleSubmit} noValidate>
+            <form className="calendar-form-card" onSubmit={handleSubmit} noValidate>
                 <h2 className="calendar-form-title">
-                    {tag ? 'Edit category' : 'Create category'}
+                    {tag ? 'Edit tag' : 'Create tag'}
                 </h2>
 
                 <div className="calendar-form-field">
-                    <label className="calendar-form-label">Category name:</label>
+                    <label className="calendar-form-label">Tag name:</label>
                     <input type="text" maxLength={50} value={name}
                         className={`calendar-form-input ${errors.name ? 'calendar-form-input-error' : ''}`}
-                        placeholder="enter category name..."
+                        placeholder="enter tag name..."
                         onChange={(e) => {
                             setName(e.target.value);
                             if (errors.name || errors.general) {
@@ -65,7 +65,7 @@ function TagForm({ tag, onSubmit, onCancel }) {
                 </div>
 
                 <div className="calendar-form-field">
-                    <label className="calendar-form-label">Choose category color:</label>
+                    <label className="calendar-form-label">Choose tag color:</label>
                     <ColorPicker
                         color={color}
                         presetColors={TAG_PRESET_COLORS}
@@ -84,7 +84,7 @@ function TagForm({ tag, onSubmit, onCancel }) {
                 <div className="calendar-form-actions">
                     <button type="submit" className="calendar-form-submit">
                         <span className="calendar-form-submit-icon"></span>
-                        <span>Save changes</span>
+                        <span>Save</span>
                     </button>
 
                     <button className="calendar-form-cancel" onClick={onCancel}>

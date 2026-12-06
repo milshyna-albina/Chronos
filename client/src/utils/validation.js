@@ -107,7 +107,7 @@ export const validateCalendarForm = (name, description, color) => {
 
 export const validateTagForm = (name, color) => {
     const errors = {
-        name: validateName(name, 'Category name'),
+        name: validateName(name, 'Tag name'),
         color: '',
         general: ''
     };

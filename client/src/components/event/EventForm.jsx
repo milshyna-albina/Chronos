@@ -295,7 +295,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
 
                 <div className="event-form-field">
                     <div className="event-form-label-row">
-                        <label className="event-form-label">Select category:</label>
+                        <label className="event-form-label">Select tag:</label>
                         {availableTags.length > 0 && (
                             <span className="event-tags-counter">
                                 {selectedTags.length}/{MAX_SELECTED_TAGS}
@@ -303,7 +303,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                         )}
                     </div>
                     {availableTags.length === 0 ? (
-                        <p className="event-empty-hint">No categories</p>
+                        <p className="event-empty-hint">No tags</p>
                     ) : (
                         <div className="event-tags-list">
                             {availableTags.map(tag => {
@@ -459,7 +459,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
             <div className="event-form-actions">
                 <button type="submit" className="event-form-submit" disabled={isSubmitting}>
                     <span className="event-form-submit-icon"></span>
-                    <span>{eventToEdit ? 'Save changes' : 'Create'}</span>
+                    <span>{eventToEdit ? 'Save' : 'Create'}</span>
                 </button>
 
                 <button type="button" className="event-form-cancel" onClick={onCancel}>

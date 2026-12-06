@@ -90,7 +90,7 @@ function ProfilePage() {
                     <input type="file" accept="image/*" onChange={(e) => setAvatar(e.target.files[0])} />
                 </div>
 
-                <button type="submit">Save changes</button>
+                <button type="submit">Save</button>
             </form>
 
             {error && <p>{error}</p>}

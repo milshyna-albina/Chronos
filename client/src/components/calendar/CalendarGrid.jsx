@@ -75,7 +75,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     const [editingTag, setEditingTag] = useState(null);
     const [miniCalDate, setMiniCalDate] = useState(new Date());
     const [showHolidays, setShowHolidays] = useState(true);
-    const [isCategoriesOpen, setIsCategoriesOpen] = useState(true);
+    const [isTagsOpen, setIsTagsOpen] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isCreateEventPageOpen, setIsCreateEventPageOpen] = useState(false);
 
@@ -502,11 +502,11 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
 
                         <div className="sidebar-section">
                             <div className="sidebar-section-header">
-                                <h3 className="sidebar-section-title">Categories</h3>
+                                <h3 className="sidebar-section-title">Tags</h3>
                                 <div className="sidebar-section-controls">
                                     <button className="sidebar-header-btn" onClick={() => setShowCreateTagForm(prev => !prev)}>+</button>
-                                    <button className="sidebar-header-btn" onClick={() => setIsCategoriesOpen(prev => !prev)}>
-                                        <span className={`sidebar-arrow ${isCategoriesOpen ? '' : 'sidebar-arrow-down'}`}>^</span>
+                                    <button className="sidebar-header-btn" onClick={() => setIsTagsOpen(prev => !prev)}>
+                                        <span className={`sidebar-arrow ${isTagsOpen ? '' : 'sidebar-arrow-down'}`}>^</span>
                                     </button>
                                 </div>
                             </div>
@@ -518,7 +518,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                                 />
                             )}
 
-                            {isCategoriesOpen && (
+                            {isTagsOpen && (
                                 <div className="sidebar-card">
                                     {availableTags.length > 0 ? (
                                         <ul className="sidebar-list">
@@ -544,7 +544,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                                             })}
                                         </ul>
                                     ) : (
-                                        <p className="sidebar-empty-text">No categories</p>
+                                        <p className="sidebar-empty-text">No tags</p>
                                     )}
                                 </div>
                             )}
