@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { forgotPassword } from '../../services/authService.js';
 import authImage from '../../assets/authpic.png';
 import authSmallImage from '../../assets/authpic2.png';
-import '../../styles/auth.css';
+import '../../styles/auth/auth.css';
 
 function ForgotPasswordPage() {
     const [email, setEmail] = useState('');

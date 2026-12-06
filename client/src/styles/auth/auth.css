@@ -487,6 +487,12 @@
     color: #F58FA5;
 }
 
+.confirm-email-resend button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 .password-input-wrapper,
 .reset-password-input-group .password-input-wrapper {
     position: relative;

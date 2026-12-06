@@ -7,6 +7,7 @@
     gap: 16px;
     padding: 0 25px;
     background-color: var(--bg-page);
+    height: 70px;
 }
 
 .calendar-header-left {
@@ -266,11 +267,7 @@
 }
 
 .calendar-user-menu-icon-profile {
-    background-image: url('../../assets/edit.png'); /* change */
-}
-
-.calendar-user-menu-icon-edit {
-    background-image: url('../../assets/edit.png');
+    background-image: url('../../assets/profile.png'); 
 }
 
 .calendar-user-menu-icon-logout {

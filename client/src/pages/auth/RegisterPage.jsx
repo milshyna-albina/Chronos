@@ -10,7 +10,7 @@ import authSmallImage from '../../assets/authpic2.png';
 import eyeIcon from '../../assets/eyeopened.png';
 import eyeClosedIcon from '../../assets/eyeclosed.png';
 
-import '../../styles/auth.css';
+import '../../styles/auth/auth.css';
 
 function RegisterPage() {
     const [login, setLogin] = useState('');

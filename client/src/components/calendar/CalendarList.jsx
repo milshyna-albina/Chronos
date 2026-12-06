@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {createCalendar, deleteCalendar, toggleCalendarVisibility, removeSharedMember, updateCalendar, updateSharedMemberRole} from '../../services/calendarService.js';
 import CalendarForm from './CalendarForm.jsx';
 import ShareForm from '../ShareForm.jsx';
@@ -6,6 +7,7 @@ import CalendarDetails from './CalendarDetails.jsx';
 import { CALENDAR_COLOR, HOLIDAY_COLOR } from '../../utils/colors.js';
 
 function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHolidays }) {
+    const navigate = useNavigate();
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [shareCalendarObj, setShareCalendarObj] = useState(null);
     const [editingCalendar, setEditingCalendar] = useState(null);
@@ -13,6 +15,12 @@ function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHoliday
     const [isMyCalendarsOpen, setIsMyCalendarsOpen] = useState(true);
     const [isOtherCalendarsOpen, setIsOtherCalendarsOpen] = useState(true);
     const [error, setError] = useState('');
+
+    const handleOpenProfile = (targetId) => {
+        if (!targetId) return;
+        const idStr = String(targetId);
+        navigate(idStr === String(user?.id) ? '/profile' : `/profile/${idStr}`);
+    };
 
     const handleCreateCalendar = async (calendarData) => {
         setError('');
@@ -171,7 +179,9 @@ function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHoliday
                                                     return (
                                                         <li key={displayId} className="sidebar-member-row">
                                                             <div className="sidebar-member-content">
-                                                                <span className="sidebar-member-name">{getMemberName(member)} {member.status === 'pending' && '(pending)'}</span>
+                                                                <span className="sidebar-member-name profile-link-trigger" onClick={() => handleOpenProfile(displayId)}>
+                                                                    {getMemberName(member)} {member.status === 'pending' && '(pending)'}
+                                                                </span>
 
                                                                 <select className="sidebar-member-select" value={member.role} onChange={(e) => handleRoleChange(cal.id, displayId, e.target.value)}>
                                                                     <option value="viewer">Viewer</option>

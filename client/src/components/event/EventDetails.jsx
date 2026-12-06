@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext.js';
 import ShareForm from '../ShareForm.jsx';
 import {removeEventMember, updateEventMemberRole} from '../../services/eventService.js';
@@ -8,6 +9,7 @@ import '../../styles/event/event_details.css';
 
 function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
     const { user } = useAuthContext();
+    const navigate = useNavigate();
     const [showShareForm, setShowShareForm] = useState(false);
     const [error, setError] = useState('');
     const [participants, setParticipants] = useState(event.participants || []);
@@ -21,6 +23,13 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
     const canEdit = event.isEditable;
     const canDelete = event.isDeletable;
     const canShare = event.isShareable;
+
+    const handleOpenProfile = (targetId) => {
+        if (!targetId) return;
+        const idStr = String(targetId);
+        navigate(idStr === String(user?.id) ? '/profile' : `/profile/${idStr}`);
+    };
+
     const handleRemoveMember = async (userId) => {
         setError('');
         try {
@@ -55,6 +64,7 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
     };
 
     const creatorObj = (event.createdBy && typeof event.createdBy === 'object') ? event.createdBy : null;
+    const creatorId = creatorObj?.id || creatorObj?._id || (typeof event.createdBy === 'string' ? event.createdBy : null);
     const creatorName = creatorObj?.login || event.eventCreator || '';
     const creatorEmail = creatorObj?.email || '';
     const eventSwatchColor = event.displayColor || event.color;
@@ -153,11 +163,11 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
                                     <span className="event-details-label">Creator</span>
                                     <div className="event-details-person">
                                         <div className="event-details-person-main">
-                                            <img className="avatar event-details-avatar" src={getAvatarUrl(creatorObj?.avatarPath || null)} alt=""/>
+                                            <img className={`avatar event-details-avatar${creatorId ? ' profile-link' : ''}`} src={getAvatarUrl(creatorObj?.avatarPath || null)} alt="" onClick={() => handleOpenProfile(creatorId)}/>
                                             <div className="event-details-person-info">
-                                                <span className="event-details-person-name">{creatorName}</span>
+                                                <span className={`event-details-person-name${creatorId ? ' profile-link' : ''}`} onClick={() => handleOpenProfile(creatorId)}>{creatorName}</span>
                                                 {creatorEmail && creatorEmail !== creatorName && (
-                                                    <span className="event-details-person-email">{creatorEmail}</span>
+                                                    <span className={`event-details-person-email${creatorId ? ' profile-link' : ''}`} onClick={() => handleOpenProfile(creatorId)}>{creatorEmail}</span>
                                                 )}
                                             </div>
                                         </div>
@@ -178,16 +188,16 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
                                             return (
                                                 <div key={memberId} className="event-details-person">
                                                     <div className="event-details-person-main">
-                                                        <img className="avatar event-details-avatar" src={getAvatarUrl(member.user?.avatarPath || null)} alt=""/>
+                                                        <img className={`avatar event-details-avatar${memberId ? ' profile-link' : ''}`} src={getAvatarUrl(member.user?.avatarPath || null)} alt="" onClick={() => handleOpenProfile(memberId)}/>
                                                         <div className="event-details-person-info">
-                                                            <span className="event-details-person-name">
+                                                            <span className={`event-details-person-name${memberId ? ' profile-link' : ''}`} onClick={() => handleOpenProfile(memberId)}>
                                                                 {displayName}
                                                                 {isPending && (
                                                                     <span className="event-details-pending">(pending)</span>
                                                                 )}
                                                             </span>
                                                             {member.user?.email && member.user?.login && (
-                                                                <span className="event-details-person-email">{member.user.email}</span>
+                                                                <span className={`event-details-person-email${memberId ? ' profile-link' : ''}`} onClick={() => handleOpenProfile(memberId)}>{member.user.email}</span>
                                                             )}
                                                         </div>
                                                     </div>

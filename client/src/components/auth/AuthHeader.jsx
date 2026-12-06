@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
-import '../../styles/header.css';
+import '../../styles/auth/header_auth.css';
 
 import bunnyIcon from '../../assets/logo.png';
 import chronosLogo from '../../assets/chronos.png';
 
-function Header() {
+function AuthHeader() {
     return (
         <header className="main-header">
 
@@ -36,4 +36,4 @@ function Header() {
     );
 }
 
-export default Header;
+export default AuthHeader;

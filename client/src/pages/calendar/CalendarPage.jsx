@@ -6,7 +6,7 @@ import TagForm from '../../components/tag/TagForm.jsx';
 import '../../styles/calendar/header_calendar.css';
 
 function CalendarPage() {
-    const { logout, user } = useAuthContext();
+    const { logout } = useAuthContext();
     const navigate = useNavigate();
     const [showTagForm, setShowTagForm] = useState(false);
     const [searchedEvent, setSearchedEvent] = useState(null);
@@ -16,8 +16,8 @@ function CalendarPage() {
             <CalendarGrid
                 searchedEvent={searchedEvent}
                 onSelectEvent={(event) => setSearchedEvent({ data: event, key: Date.now() })}
-                onViewProfile={() => user?.id && navigate(`/users/${user.id}`)}
-                onProfileClick={() => navigate('/profile')}
+                onViewProfile={() => navigate('/profile')}
+                onProfileClick={() => navigate('/profile/edit')}
                 onLogout={logout}
                 onOpenTagForm={() => setShowTagForm(true)}
             />

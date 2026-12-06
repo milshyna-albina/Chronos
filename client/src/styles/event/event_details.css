@@ -422,3 +422,7 @@
     background-position: center;
     transform: rotate(45deg);
 }
+
+.profile-link {
+    cursor: pointer;
+}
