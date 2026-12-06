@@ -12,7 +12,10 @@
 .profile-header-left {
     display: flex;
     align-items: center;
-    width: 300px;
+    width: fit-content;
+    flex: 0 0 auto;
+    text-decoration: none;
+    cursor: pointer;
 }
 
 .profile-header-logo {
@@ -69,4 +72,55 @@
     width: 50px;
     height: 50px;
     border: 2px solid var(--border-primary);
+}
+
+.profile-header-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-header-avatar {
+    cursor: pointer;
+}
+
+.profile-user-menu {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 170px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-primary);
+    border-radius: 0 0 15px 15px;
+    overflow: hidden;
+}
+
+.profile-user-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    background-color: var(--bg-surface);
+    border: none;
+    color: var(--text-primary);
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.profile-user-menu-item:hover {
+    background-color: var(--bg-page);
+}
+
+.profile-user-menu-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-image: url('../../assets/logout.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
 }
