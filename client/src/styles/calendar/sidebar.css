@@ -271,6 +271,9 @@
     font-size: 13px;
     color: var(--text-primary);
     flex: 1;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .sidebar-item-role {

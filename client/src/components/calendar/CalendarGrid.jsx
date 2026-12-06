@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext.js';
 import { getCalendarsWithEvents } from '../../services/calendarService.js';
@@ -78,6 +78,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     const [isCategoriesOpen, setIsCategoriesOpen] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isCreateEventPageOpen, setIsCreateEventPageOpen] = useState(false);
+    const handledSearchedEventRef = useRef(null);
 
     const fetchCalendarData = useCallback(() => {
         const current = new Date(currentTimestamp);
@@ -119,7 +120,8 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     }, [fetchTags]);
 
     useEffect(() => {
-        if (!searchedEvent?.data) return;
+        if (!searchedEvent?.data || handledSearchedEventRef.current === searchedEvent) return;
+        handledSearchedEventRef.current = searchedEvent;
         const foundEvent = searchedEvent.data;
         const permissions = getEventPermissions(foundEvent, calendars, user);
         const prepared = prepareEvent(
@@ -133,6 +135,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         );
         Promise.resolve().then(() => {
             setCurrentDate(new Date(foundEvent.startDate));
+            setMiniCalDate(new Date(foundEvent.startDate));
             setSelectedDate(null);
             setHasSelectedTime(false);
             setEditingEvent(null);

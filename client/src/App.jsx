@@ -7,8 +7,8 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage.jsx';
 import ConfirmEmailPage from './pages/auth/ConfirmEmailPage.jsx';
 import { AuthProvider } from './context/AuthProvider.jsx';
 import CalendarPage from './pages/calendar/CalendarPage.jsx';
-import ProfilePage from './pages/users/ProfilePage.jsx';
-import UserProfilePage from './pages/users/UserProfilePage.jsx';
+import EditProfilePage from './pages/users/EditProfilePage.jsx';
+import ViewProfilePage from './pages/users/ViewProfilePage.jsx';
 import InvitePage from './pages/calendar/InvitePage.jsx';
 import JoinLinkPage from './pages/calendar/JoinLinkPage.jsx';
 import { NotificationProvider } from './context/NotificationProvider.jsx';
@@ -29,8 +29,9 @@ function App() {
                         <Route path="/reset-password" element={<ResetPasswordPage />} />
                         <Route path="/confirm-email" element={<ConfirmEmailPage />} />
                         <Route path="/calendar" element={<CalendarPage />} />
-                        <Route path="/profile" element={<ProfilePage />} />
-                        <Route path="/users/:id" element={<UserProfilePage />} />
+                        <Route path="/profile" element={<ViewProfilePage />} />
+                        <Route path="/profile/:id" element={<ViewProfilePage />} />
+                        <Route path="/profile/edit" element={<EditProfilePage />} />
                         <Route path="/calendar/invites" element={<InvitePage type="calendar" />} />
                         <Route path="/event/invites" element={<InvitePage type="event" />} />
                         <Route path="/calendar/share" element={<JoinLinkPage type="calendar" />} />

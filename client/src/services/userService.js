@@ -22,6 +22,11 @@ export const updateAvatar = async (avatarFile) => {
     return response.data;
 };
 
+export const changePassword = async (data) => {
+    const response = await api.patch('/users/password', data);
+    return response.data;
+};
+
 export const updateUser = async (data) => {
     const response = await api.patch('/users/', data);
     return response.data;

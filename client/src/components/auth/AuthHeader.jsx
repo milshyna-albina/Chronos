@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import '../../styles/header_auth.css';
+import '../../styles/auth/header_auth.css';
 
 import bunnyIcon from '../../assets/logo.png';
 import chronosLogo from '../../assets/chronos.png';

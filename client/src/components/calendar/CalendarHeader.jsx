@@ -3,7 +3,7 @@ import { getAvatarUrl } from '../../utils/avatar.js';
 import EventSearch from '../event/EventSearch.jsx';
 import '../../styles/calendar/header_calendar.css';
 
-function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onViewModeChange, onSelectEvent, onViewProfile, onProfileClick, onLogout, onToggleSidebar }) {
+function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onViewModeChange, onSelectEvent, onViewProfile, onLogout, onToggleSidebar }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const userMenuRef = useRef(null);
 
@@ -59,10 +59,6 @@ function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onView
                             <button className="calendar-user-menu-item" onClick={() => { setIsMenuOpen(false); onViewProfile(); }}>
                                 <span className="calendar-user-menu-icon calendar-user-menu-icon-profile"></span>
                                 <span>View profile</span>
-                            </button>
-                            <button className="calendar-user-menu-item" onClick={() => { setIsMenuOpen(false); onProfileClick(); }}>
-                                <span className="calendar-user-menu-icon calendar-user-menu-icon-edit"></span>
-                                <span>Edit profile</span>
                             </button>
                             <button className="calendar-user-menu-item" onClick={() => { setIsMenuOpen(false); onLogout(); }}>
                                 <span className="calendar-user-menu-icon calendar-user-menu-icon-logout"></span>

@@ -1,9 +1,10 @@
 const path = require('path');
+const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const Token = require('../models/Token');
 const Calendar = require('../models/Calendar');
 const Event = require('../models/Event');
-const { isLoginValid, isEmailValid, isCountryCodeValid } = require('../utils/validator');
+const { isLoginValid, isEmailValid, isPasswordValid, isCountryCodeValid } = require('../utils/validator');
 const { deleteFile } = require('../utils/fileHandling');
 
 class UserController {
@@ -36,7 +37,7 @@ class UserController {
     try {
       const { user_id } = req.params;
 
-      const user = await User.findById(user_id, 'login email avatarPath');
+      const user = await User.findById(user_id, 'login email avatarPath country');
       if (!user) {
         return res.status(404).json({
           message: 'User not found.'
@@ -48,7 +49,8 @@ class UserController {
           id: user._id,
           login: user.login,
           email: user.email,
-          avatarPath: user.avatarPath
+          avatarPath: user.avatarPath,
+          country: user.country
         }
       });
     } catch (error) {
@@ -166,6 +168,62 @@ class UserController {
       });
     } catch (error) {
       console.error('[UserController.updateUser]:', error.message);
+      res.status(500).json({
+        message: 'Internal server error.'
+      });
+    }
+  }
+
+  async changePassword(req, res) {
+    try {
+      const { old_password, new_password, password_confirmation } = req.body;
+
+      if (!old_password || !new_password || !password_confirmation) {
+        return res.status(400).json({
+          message: 'All password fields are required.'
+        });
+      }
+
+      if (new_password !== password_confirmation) {
+        return res.status(400).json({
+          message: 'Passwords do not match.'
+        });
+      }
+
+      if (!isPasswordValid(new_password)) {
+        return res.status(400).json({
+          message: 'Password must be at least 8 characters long and contain at least one uppercase letter and at least one digit.'
+        });
+      }
+
+      if (old_password === new_password) {
+        return res.status(400).json({
+          message: 'New password must be different from the old password.'
+        });
+      }
+
+      const user = await User.findById(req.user.id);
+      if (!user) {
+        return res.status(404).json({
+          message: 'User not found.'
+        });
+      }
+
+      const isRightPassword = await bcrypt.compare(old_password, user.passwordHash);
+      if (!isRightPassword) {
+        return res.status(400).json({
+          message: 'Incorrect old password.'
+        });
+      }
+
+      user.passwordHash = await bcrypt.hash(new_password, 10);
+      await user.save();
+
+      res.status(200).json({
+        message: 'Password changed successfully.'
+      });
+    } catch (error) {
+      console.error('[UserController.changePassword]:', error.message);
       res.status(500).json({
         message: 'Internal server error.'
       });
