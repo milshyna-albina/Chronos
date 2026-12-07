@@ -73,7 +73,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 3;
+  z-index: 30;
   overflow-y: auto;
 }
 

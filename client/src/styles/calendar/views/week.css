@@ -14,6 +14,7 @@
     flex-direction: column;
     align-items: center;
     padding: 5px;
+    cursor: pointer;
 }
 
 .week-header-day::after {
@@ -21,7 +22,7 @@
     box-sizing: border-box;
     position: absolute;
     left: 0;
-    bottom: -2px;
+    bottom: 0;
     width: 100%;
     height: 25px;
     border-left: 2px solid var(--border-primary);
@@ -38,9 +39,104 @@
 }
 
 .week-header-day-number {
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 500;
     color: var(--text-primary);
+}
+
+.week-all-day {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+}
+
+.week-all-day-label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 15px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.week-all-day-grid {
+    position: relative;
+    border-top: 2px solid var(--border-primary);
+}
+
+.week-all-day-bg {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.week-all-day-col {
+    background-color: var(--bg-weekday);
+    border-left: 2px solid var(--border-primary);
+    cursor: pointer;
+}
+
+.week-all-day-col-weekend {
+    background-color: var(--bg-weekend);
+}
+
+.week-all-day-col:last-child {
+    border-right: 2px solid var(--border-primary);
+}
+
+.week-all-day-events {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 2px;
+    padding: 4px 0;
+    pointer-events: none;
+}
+
+.week-all-day-event {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 4px;
+    padding: 2px 8px;
+    height: 22px;
+    border-radius: 5px;
+    color: var(--bg-surface);
+    font-size: 13px;
+    line-height: 18px;
+    min-width: 0;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.week-all-day-event .event-type-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.week-all-day-more {
+    display: block;
+    margin: 0 4px;
+    padding: 0 6px;
+    height: 22px;
+    line-height: 22px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.week-all-day-more:hover {
+    background-color: var(--bg-hover);
 }
 
 .week-body {
@@ -59,7 +155,7 @@
     align-items: flex-start;
     justify-content: flex-end;
     padding-right: 20px;
-    font-size: 15px;;
+    font-size: 14px;
     line-height: 1;
     color: var(--text-primary);
     transform: translateY(-7px);
@@ -110,15 +206,36 @@
 
 .week-event {
     position: absolute;
+    min-height: 22px;
+    padding: 3px 5px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    border-radius: 5px;
+    justify-content: flex-start;
+    border: 1.5px solid var(--bg-surface);
+    border-radius: 6px;
     color: var(--bg-surface);
-    font-size: 13px;
-    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: left;
     overflow: hidden;
     cursor: pointer;
+    box-shadow: 0 2px 5px rgba(150, 98, 94, 0.2);
+}
+
+.week-event:hover {
+    left: 2px !important;
+    width: calc(100% - 4px) !important;
+    z-index: 25 !important;
+}
+
+.week-event-compact {
+    justify-content: center;
+    padding: 1px 4px;
+}
+
+.week-event .event-type-icon {
+    width: 14px;
+    height: 14px;
 }
 
 .week-event-title,
@@ -132,6 +249,13 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    font-weight: 500;
+}
+
+.week-event-time {
+    font-size: 11px;
+    opacity: 0.92;
+    margin-top: 1px;
 }
 
 .week-event-title-text {
@@ -141,3 +265,288 @@
     white-space: nowrap;
 }
 
+.week-day-modal {
+    position: relative;
+    width: 280px;
+    max-width: 90vw;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    padding: 15px 20px 20px;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-primary);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(150, 98, 94, 0.22);
+}
+
+.week-day-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.week-day-modal-close:hover {
+    background-color: var(--bg-hover);
+}
+
+.week-day-modal-close-icon {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    background-image: url('../../../assets/plus.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transform: rotate(45deg);
+}
+
+.week-day-modal-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.week-day-modal-weekday {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.week-day-modal-number {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.week-day-modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+}
+
+.week-day-modal-event {
+    margin: 0;
+    padding: 5px 10px;
+    height: auto;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+@media (max-width: 1100px) {
+    .week-header {
+        grid-template-columns: 50px repeat(7, 1fr);
+    }
+
+    .week-all-day {
+        grid-template-columns: 50px 1fr;
+    }
+
+    .week-body {
+        grid-template-columns: 50px repeat(7, 1fr);
+    }
+
+    .week-header-day-name {
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .week-header-day-number {
+        font-size: 20px;
+    }
+
+    .week-all-day-label {
+        padding-right: 10px;
+        font-size: 11px;
+    }
+
+    .week-all-day-event {
+        margin: 0 3px;
+        padding: 1px 5px;
+        height: 18px;
+        font-size: 11px;
+        line-height: 16px;
+        gap: 4px;
+    }
+
+    .week-all-day-event .event-type-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .week-all-day-more {
+        margin: 0 3px;
+        padding: 0 4px;
+        height: 18px;
+        line-height: 18px;
+        font-size: 11px;
+    }
+
+    .time-slot {
+        height: 50px;
+        padding-right: 14px;
+        font-size: 12px;
+        transform: translateY(-6px);
+    }
+
+    .hour-slot {
+        height: 50px;
+    }
+
+    .week-day-column:nth-child(2) .hour-slot:not(:nth-child(24))::before {
+        left: -10px;
+        width: 10px;
+    }
+
+    .week-event {
+        min-height: 18px;
+        padding: 2px 4px;
+        font-size: 11px;
+        line-height: 14px;
+        border-radius: 5px;
+    }
+
+    .week-event .event-type-icon {
+        width: 12px;
+        height: 12px;
+    }
+
+    .week-event-time {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 710px) {
+    .week-header {
+        grid-template-columns: 40px repeat(7, 1fr);
+    }
+
+    .week-all-day {
+        grid-template-columns: 40px 1fr;
+    }
+
+    .week-body {
+        grid-template-columns: 40px repeat(7, 1fr);
+    }
+
+    .week-header-day {
+        padding: 4px 2px;
+    }
+
+    .week-header-day::after {
+        height: 18px;
+        border-left-width: 1px;
+    }
+
+    .week-header-day:last-child::after {
+        border-right-width: 1px;
+    }
+
+    .week-header-day-name {
+        font-size: 11px;
+        margin-bottom: 2px;
+    }
+
+    .week-header-day-number {
+        font-size: 15px;
+    }
+
+    .week-all-day-label {
+        padding-right: 6px;
+        font-size: 10px;
+    }
+
+    .week-all-day-grid {
+        border-top-width: 1px;
+    }
+
+    .week-all-day-col {
+        border-left-width: 1px;
+    }
+
+    .week-all-day-col:last-child {
+        border-right-width: 1px;
+    }
+
+    .week-all-day-event {
+        margin: 0 2px;
+        padding: 1px 4px;
+        height: 16px;
+        font-size: 10px;
+        line-height: 14px;
+        gap: 2px;
+        border-radius: 4px;
+    }
+
+    .week-all-day-event .event-type-icon {
+        width: 11px;
+        height: 11px;
+    }
+
+    .week-all-day-more {
+        margin: 0 2px;
+        padding: 0 3px;
+        height: 16px;
+        line-height: 16px;
+        font-size: 10px;
+    }
+
+    .time-slot {
+        height: 45px;
+        padding-right: 8px;
+        font-size: 10px;
+        transform: translateY(-5px);
+    }
+
+    .week-day-column {
+        border-top-width: 1px;
+        border-left-width: 1px;
+    }
+
+    .week-day-column:last-child {
+        border-right-width: 1px;
+    }
+
+    .hour-slot {
+        height: 45px;
+        border-bottom-width: 1px;
+    }
+
+    .week-day-column:nth-child(2) .hour-slot:not(:nth-child(24))::before {
+        left: -6px;
+        bottom: -1px;
+        width: 6px;
+        border-bottom-width: 1px;
+    }
+
+    .week-event {
+        min-height: 16px;
+        padding: 1px 3px;
+        font-size: 10px;
+        line-height: 12px;
+        border-radius: 4px;
+    }
+
+    .week-event .event-type-icon {
+        width: 10px;
+        height: 10px;
+    }
+
+    .week-event-time {
+        display: none;
+    }
+}

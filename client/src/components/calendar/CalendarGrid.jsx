@@ -76,7 +76,7 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
     const [miniCalDate, setMiniCalDate] = useState(new Date());
     const [showHolidays, setShowHolidays] = useState(true);
     const [isTagsOpen, setIsTagsOpen] = useState(true);
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth > 710);
     const [isCreateEventPageOpen, setIsCreateEventPageOpen] = useState(false);
     const handledSearchedEventRef = useRef(null);
 
@@ -165,6 +165,14 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [selectedDate, editingEvent, isCreateEventPageOpen]);
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(max-width: 710px)');
+        const handleChange = (e) => setIsSidebarOpen(!e.matches);
+        mediaQuery.addEventListener('change', handleChange);
+        return () => mediaQuery.removeEventListener('change', handleChange);
+    }, []);
+
 
     const handlePrev = () => {
         let nextDate;
@@ -453,116 +461,114 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
                 onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
             />
 
-            <div className="calendar-layout">
-                {isSidebarOpen && (
-                    <aside className="calendar-sidebar">
-                        <button className="sidebar-create-btn" onClick={handleOpenCreatePage}>
-                            <span className="sidebar-create-plus"></span>
-                            <span>Create Event</span>
-                        </button>
+            <div className={`calendar-layout ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+                <aside className="calendar-sidebar">
+                    <button className="sidebar-create-btn" onClick={handleOpenCreatePage}>
+                        <span className="sidebar-create-plus"></span>
+                        <span>Create Event</span>
+                    </button>
 
-                        <div className="mini-calendar">
-                            <div className="mini-calendar-header">
-                                <span className="mini-calendar-title">{monthNames[miniCalDate.getMonth()]} {miniCalDate.getFullYear()}</span>
-                                <div className="mini-calendar-nav">
-                                    <button className="mini-calendar-arrow" onClick={() => setMiniCalDate(new Date(miniCalDate.getFullYear(), miniCalDate.getMonth() - 1, 1))}>&lt;</button>
-                                    <button className="mini-calendar-arrow" onClick={() => setMiniCalDate(new Date(miniCalDate.getFullYear(), miniCalDate.getMonth() + 1, 1))}>&gt;</button>
-                                </div>
-                            </div>
-
-                            <div className="mini-calendar-card">
-                                <div className="mini-calendar-weekdays">
-                                    {dayNames.map(day => (
-                                        <span key={day}>{day}</span>
-                                    ))}
-                                </div>
-                                <div className="mini-calendar-days">
-                                    {miniMonthDays.map((cell, index) => {
-                                        const active = isSameDay(cell.fullDate, currentDate);
-                                        const classes = [
-                                            'mini-calendar-day',
-                                            cell.isOutside ? 'mini-calendar-day-outside' : '',
-                                            active ? 'mini-calendar-day-active' : ''
-                                        ].filter(Boolean).join(' ');
-
-                                        return (
-                                            <button key={index} className={classes} onClick={() => { setCurrentDate(cell.fullDate); setMiniCalDate(cell.fullDate); }}>
-                                                {cell.dayNumber}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
+                    <div className="mini-calendar">
+                        <div className="mini-calendar-header">
+                            <span className="mini-calendar-title">{monthNames[miniCalDate.getMonth()]} {miniCalDate.getFullYear()}</span>
+                            <div className="mini-calendar-nav">
+                                <button className="mini-calendar-arrow" onClick={() => setMiniCalDate(new Date(miniCalDate.getFullYear(), miniCalDate.getMonth() - 1, 1))}>&lt;</button>
+                                <button className="mini-calendar-arrow" onClick={() => setMiniCalDate(new Date(miniCalDate.getFullYear(), miniCalDate.getMonth() + 1, 1))}>&gt;</button>
                             </div>
                         </div>
 
-                        <CalendarList
-                            calendars={calendars}
-                            user={user}
-                            onUpdate={fetchCalendarData}
-                            showHolidays={showHolidays}
-                            onToggleHolidays={() => setShowHolidays(prev => !prev)}
-                        />
-
-                        <div className="sidebar-section">
-                            <div className="sidebar-section-header">
-                                <h3 className="sidebar-section-title">Tags</h3>
-                                <div className="sidebar-section-controls">
-                                    <button className="sidebar-header-btn" onClick={() => setShowCreateTagForm(prev => !prev)}>+</button>
-                                    <button className="sidebar-header-btn" onClick={() => setIsTagsOpen(prev => !prev)}>
-                                        <span className={`sidebar-arrow ${isTagsOpen ? '' : 'sidebar-arrow-down'}`}>^</span>
-                                    </button>
-                                </div>
+                        <div className="mini-calendar-card">
+                            <div className="mini-calendar-weekdays">
+                                {dayNames.map(day => (
+                                    <span key={day}>{day}</span>
+                                ))}
                             </div>
+                            <div className="mini-calendar-days">
+                                {miniMonthDays.map((cell, index) => {
+                                    const active = isSameDay(cell.fullDate, currentDate);
+                                    const classes = [
+                                        'mini-calendar-day',
+                                        cell.isOutside ? 'mini-calendar-day-outside' : '',
+                                        active ? 'mini-calendar-day-active' : ''
+                                    ].filter(Boolean).join(' ');
 
-                            {showCreateTagForm && (
-                                <TagForm
-                                    onSubmit={handleCreateTag}
-                                    onCancel={() => setShowCreateTagForm(false)}
-                                />
-                            )}
+                                    return (
+                                        <button key={index} className={classes} onClick={() => { setCurrentDate(cell.fullDate); setMiniCalDate(cell.fullDate); }}>
+                                            {cell.dayNumber}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
 
-                            {isTagsOpen && (
-                                <div className="sidebar-card">
-                                    {availableTags.length > 0 ? (
-                                        <ul className="sidebar-list">
-                                            {availableTags.map(tag => {
-                                                const isChecked = selectedTagIds.includes(tag.id);
-                                                const isOwned = ownedTagIds.has(String(tag.id));
-                                                return (
-                                                    <li key={tag.id} className="sidebar-item-row">
-                                                        <div className="sidebar-item-main">
-                                                            <button className="sidebar-checkbox" style={{ backgroundColor: tag.color, borderColor: tag.color }} onClick={() => handleTagToggle(tag.id)}>
-                                                                {isChecked && <span className="sidebar-check-icon"></span>}
-                                                            </button>
-                                                            <span className="sidebar-item-name">{tag.name}</span>
+                    <CalendarList
+                        calendars={calendars}
+                        user={user}
+                        onUpdate={fetchCalendarData}
+                        showHolidays={showHolidays}
+                        onToggleHolidays={() => setShowHolidays(prev => !prev)}
+                    />
+
+                    <div className="sidebar-section">
+                        <div className="sidebar-section-header">
+                            <h3 className="sidebar-section-title">Tags</h3>
+                            <div className="sidebar-section-controls">
+                                <button className="sidebar-header-btn" onClick={() => setShowCreateTagForm(prev => !prev)}>+</button>
+                                <button className="sidebar-header-btn" onClick={() => setIsTagsOpen(prev => !prev)}>
+                                    <span className={`sidebar-arrow ${isTagsOpen ? '' : 'sidebar-arrow-down'}`}>^</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {showCreateTagForm && (
+                            <TagForm
+                                onSubmit={handleCreateTag}
+                                onCancel={() => setShowCreateTagForm(false)}
+                            />
+                        )}
+
+                        {isTagsOpen && (
+                            <div className="sidebar-card">
+                                {availableTags.length > 0 ? (
+                                    <ul className="sidebar-list">
+                                        {availableTags.map(tag => {
+                                            const isChecked = selectedTagIds.includes(tag.id);
+                                            const isOwned = ownedTagIds.has(String(tag.id));
+                                            return (
+                                                <li key={tag.id} className="sidebar-item-row">
+                                                    <div className="sidebar-item-main">
+                                                        <button className="sidebar-checkbox" style={{ backgroundColor: tag.color, borderColor: tag.color }} onClick={() => handleTagToggle(tag.id)}>
+                                                            {isChecked && <span className="sidebar-check-icon"></span>}
+                                                        </button>
+                                                        <span className="sidebar-item-name">{tag.name}</span>
+                                                    </div>
+                                                    {isOwned && (
+                                                        <div className="sidebar-item-actions">
+                                                            <button className="sidebar-icon-btn sidebar-icon-edit" title="Edit" onClick={() => setEditingTag(tag)} />
+                                                            <button className="sidebar-icon-btn sidebar-icon-delete" title="Delete" onClick={() => handleDeleteTag(tag.id)} />
                                                         </div>
-                                                        {isOwned && (
-                                                            <div className="sidebar-item-actions">
-                                                                <button className="sidebar-icon-btn sidebar-icon-edit" title="Edit" onClick={() => setEditingTag(tag)} />
-                                                                <button className="sidebar-icon-btn sidebar-icon-delete" title="Delete" onClick={() => handleDeleteTag(tag.id)} />
-                                                            </div>
-                                                        )}
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    ) : (
-                                        <p className="sidebar-empty-text">No tags</p>
-                                    )}
-                                </div>
-                            )}
+                                                    )}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                ) : (
+                                    <p className="sidebar-empty-text">No tags</p>
+                                )}
+                            </div>
+                        )}
 
-                            {editingTag && (
-                                <TagForm
-                                    key={editingTag.id}
-                                    tag={editingTag}
-                                    onSubmit={handleUpdateTag}
-                                    onCancel={() => setEditingTag(null)}
-                                />
-                            )}
-                        </div>
-                    </aside>
-                )}
+                        {editingTag && (
+                            <TagForm
+                                key={editingTag.id}
+                                tag={editingTag}
+                                onSubmit={handleUpdateTag}
+                                onCancel={() => setEditingTag(null)}
+                            />
+                        )}
+                    </div>
+                </aside>
 
                 <main className="calendar-main">
                     {error && <p>{error}</p>}

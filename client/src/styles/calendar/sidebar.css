@@ -3,6 +3,12 @@
     margin: 0 0 10px 25px;
     padding-right: 10px;
     overflow-y: scroll;
+    overflow-x: hidden;
+    flex-shrink: 0;
+}
+
+.calendar-layout.sidebar-closed .calendar-sidebar {
+    display: none;
 }
 
 .sidebar-create-btn {
@@ -212,6 +218,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex: 1;
+    min-width: 0;
 }
 
 .sidebar-checkbox {
@@ -226,6 +234,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 .sidebar-check-icon {
@@ -245,6 +254,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .sidebar-item-actions {
@@ -253,6 +263,7 @@
     gap: 7px;
     opacity: 0;
     transition: opacity 0.25s ease, transform 0.25s ease;
+    flex-shrink: 0;
 }
 
 .sidebar-icon-btn {
@@ -357,4 +368,115 @@
 
 .sidebar-item-clickable {
     cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+    .calendar-sidebar {
+        width: 225px;
+        margin: 0 0 10px 15px;
+        padding-right: 5px;
+    }
+
+    .sidebar-create-btn {
+        padding: 7px 15px;
+        margin: 15px 0;
+        font-size: 14px;
+        gap: 8px;
+    }
+
+    .sidebar-create-plus {
+        width: 15px;
+        height: 15px;
+    }
+
+    .mini-calendar-card {
+        padding: 8px;
+    }
+
+    .mini-calendar-weekdays {
+        font-size: 12px;
+    }
+
+    .mini-calendar-day {
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 710px) {
+    .calendar-sidebar {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        bottom: 0;
+        z-index: 7;
+        width: 225px;
+        margin: 0;
+        padding: 0 5px 10px 12px;
+        background-color: var(--bg-page);
+        border-right: 1px solid var(--border-primary);
+    }
+
+    .sidebar-create-btn {
+        padding: 7px 15px;
+        margin: 10px 0;
+        font-size: 13px;
+    }
+
+    .sidebar-create-plus {
+        width: 13px;
+        height: 13px;
+    }
+
+    .mini-calendar-title {
+        font-size: 14px;
+    }
+
+    .mini-calendar-card {
+        padding: 5px;
+    }
+
+    .mini-calendar-weekdays {
+        font-size: 11px;
+    }
+
+    .mini-calendar-day {
+        width: 19px;
+        height: 19px;
+        font-size: 11px;
+    }
+
+    .sidebar-section-title {
+        font-size: 14px;
+    }
+
+    .sidebar-item-row {
+        padding: 5px;
+    }
+
+    .sidebar-checkbox {
+        width: 18px;
+        height: 18px;
+    }
+
+    .sidebar-item-name {
+        font-size: 12px;
+    }
+
+    .sidebar-item-actions {
+        gap: 5px;
+        opacity: 1;
+    }
+
+    .sidebar-icon-btn {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+@media (max-width: 465px) {
+    .calendar-sidebar {
+        top: 100px;
+    }
 }

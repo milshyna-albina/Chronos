@@ -33,6 +33,9 @@ function CalendarView({viewMode, weeks, dayNames, monthNames, getYear, getEvents
                     dayNames={dayNames}
                     getYear={getYear}
                     onMonthSelect={onMonthSelect}
+                    getEventsForDay={getEventsForDay}
+                    onDayClick={onDayClick}
+                    onEventClick={onEventClick}
                 />
             )}
         </div>

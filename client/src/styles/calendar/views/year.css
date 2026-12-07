@@ -14,11 +14,16 @@
 }
 
 .year-month-title {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--text-primary);
     text-align: center;
     cursor: pointer;
+    margin-bottom: 5px;
+}
+
+.year-month-title:hover {
+    color: var(--text-hover);
 }
 
 .year-month-table {
@@ -28,7 +33,7 @@
 }
 
 .year-weekday-header {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--border-primary);
     text-align: center;
 }
@@ -48,10 +53,195 @@
     font-size: 11px;
     font-weight: 500;
     color: var(--text-primary);
+    cursor: pointer;
+}
+
+.year-day-number:hover {
+    background-color: var(--bg-hover);
+}
+
+.year-day-has-events .year-day-number {
+    background-color: var(--bg-hover);
+    font-weight: 600;
 }
 
 .year-day-today .year-day-number {
     background-color: var(--border-primary);
-    color: #ffffff;
+    color: var(--bg-surface);
     font-weight: 600;
+}
+
+.year-day-modal {
+    position: relative;
+    width: 280px;
+    max-width: 90vw;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    padding: 15px 20px 20px;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-primary);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(150, 98, 94, 0.22);
+}
+
+.year-day-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.year-day-modal-close-icon {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    background-image: url('../../../assets/plus.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transform: rotate(45deg);
+}
+
+.year-day-modal-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.year-day-modal-weekday {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.year-day-modal-number {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.year-day-modal-month {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.year-day-modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+}
+
+.year-day-modal-event {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    color: var(--bg-surface);
+    font-size: 13px;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+.year-day-modal-event .event-type-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.year-day-modal-event-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.year-day-modal-empty {
+    text-align: center;
+    padding: 10px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.year-day-modal-create {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 8px 16px;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-primary);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+}
+
+.year-day-modal-create:hover {
+    background-color: var(--bg-hover);
+}
+
+.year-day-modal-create-plus {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    background-image: url('../../../assets/plus.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+
+@media (max-width: 1100px) {
+    .year-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 710px) {
+    .year-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .year-month-card {
+        padding: 6px;
+        border-width: 1.5px;
+    }
+
+    .year-month-title {
+        font-size: 14px;
+    }
+
+    .year-weekday-header {
+        font-size: 10px;
+    }
+
+    .year-day-number {
+        width: 20px;
+        height: 20px;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 465px) {
+    .year-grid {
+        grid-template-columns: 1fr;
+    }
 }
