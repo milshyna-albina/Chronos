@@ -210,7 +210,8 @@
     background-color: var(--bg-hover);
 }
 
-.sidebar-item-row:hover .sidebar-item-actions {
+.sidebar-item-row:hover .sidebar-item-actions,
+.sidebar-item-row:focus-within .sidebar-item-actions {
     opacity: 1;
 }
 
@@ -295,20 +296,27 @@
 }
 
 .sidebar-members-list {
-    list-style-type: disc;
+    list-style: none;
     margin: 4px 0 0 0;
-    padding-left: 34px;
+    padding: 0;
     color: var(--text-primary);
 }
 
 .sidebar-member-row {
     font-size: 13px;
     color: var(--text-primary);
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+    border-radius: 10px;
+    padding: 4px 6px 4px 22px;
+    transition: background-color 0.25s ease;
 }
 
 .sidebar-member-row:last-child {
     margin-bottom: 0;
+}
+
+.sidebar-member-row:hover {
+    background-color: var(--bg-hover);
 }
 
 .sidebar-member-content {
@@ -316,15 +324,38 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    min-height: 24px;
+}
+
+.sidebar-member-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebar-member-info::before {
+    content: '•';
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1;
+    flex-shrink: 0;
 }
 
 .sidebar-member-name {
     font-size: 13px;
     color: var(--text-primary);
-    flex: 1;
     cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-member-role-badge {
+    font-size: 12px;
+    color: var(--text-primary);
+    flex-shrink: 0;
 }
 
 .sidebar-item-role {
@@ -333,7 +364,32 @@
     margin-left: -7px;
 }
 
+.sidebar-member-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.sidebar-member-row:hover .sidebar-member-role-badge,
+.sidebar-member-row:focus-within .sidebar-member-role-badge {
+    display: none;
+}
+
+.sidebar-member-select,
+.sidebar-member-remove {
+    display: none;
+}
+
+.sidebar-member-row:hover .sidebar-member-select,
+.sidebar-member-row:hover .sidebar-member-remove,
+.sidebar-member-row:focus-within .sidebar-member-select,
+.sidebar-member-row:focus-within .sidebar-member-remove {
+    display: inline-block;
+}
+
 .sidebar-member-select {
+    outline: none;
     appearance: none;
     padding: 2px 20px 2px 8px;
     background-color: var(--bg-surface);
@@ -358,6 +414,7 @@
     background-repeat: no-repeat;
     background-position: center;
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 .sidebar-empty-text {
@@ -472,6 +529,19 @@
     .sidebar-icon-btn {
         width: 15px;
         height: 15px;
+    }
+
+    .sidebar-member-row {
+        padding: 4px 5px 4px 20px;
+    }
+
+    .sidebar-member-role-badge {
+        display: none;
+    }
+
+    .sidebar-member-select,
+    .sidebar-member-remove {
+        display: inline-block;
     }
 }
 

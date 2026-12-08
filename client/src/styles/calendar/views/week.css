@@ -39,9 +39,25 @@
 }
 
 .week-header-day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
     font-size: 24px;
     font-weight: 500;
     color: var(--text-primary);
+}
+
+.week-header-day-today .week-header-day-name {
+    font-weight: 600;
+}
+
+.week-header-day-today .week-header-day-number {
+    background-color: var(--border-primary);
+    color: var(--bg-surface);
+    font-weight: 600;
 }
 
 .week-all-day {
@@ -61,6 +77,11 @@
 .week-all-day-grid {
     position: relative;
     border-top: 2px solid var(--border-primary);
+    border-bottom: 2px solid var(--border-primary);
+}
+
+.week-all-day + .week-scroll-area .week-day-column {
+    border-top: none;
 }
 
 .week-all-day-bg {
@@ -139,6 +160,11 @@
     background-color: var(--bg-hover);
 }
 
+.week-scroll-area {
+    max-height: calc(100vh - 210px);
+    overflow-y: auto;
+}
+
 .week-body {
     display: grid;
     grid-template-columns: 60px repeat(7, 1fr);
@@ -204,6 +230,28 @@
     border-bottom: 2px solid var(--border-primary);
 }
 
+.week-current-time-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--color-error);
+    z-index: 22;
+    pointer-events: none;
+    transform: translateY(-1px);
+}
+
+.week-current-time-dot {
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--color-error);
+    transform: translateY(-50%);
+}
+
 .week-event {
     position: absolute;
     min-height: 22px;
@@ -220,12 +268,12 @@
     overflow: hidden;
     cursor: pointer;
     box-shadow: 0 2px 5px rgba(150, 98, 94, 0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .week-event:hover {
-    left: 2px !important;
-    width: calc(100% - 4px) !important;
     z-index: 25 !important;
+    transform: translateY(-1px);
 }
 
 .week-event-compact {
@@ -265,88 +313,6 @@
     white-space: nowrap;
 }
 
-.week-day-modal {
-    position: relative;
-    width: 280px;
-    max-width: 90vw;
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    padding: 15px 20px 20px;
-    background-color: var(--bg-surface);
-    border: 2px solid var(--border-primary);
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(150, 98, 94, 0.22);
-}
-
-.week-day-modal-close {
-    position: absolute;
-    top: 12px;
-    right: 15px;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.week-day-modal-close:hover {
-    background-color: var(--bg-hover);
-}
-
-.week-day-modal-close-icon {
-    display: inline-block;
-    width: 15px;
-    height: 15px;
-    background-image: url('../../../assets/plus.png');
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    transform: rotate(45deg);
-}
-
-.week-day-modal-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.week-day-modal-weekday {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-}
-
-.week-day-modal-number {
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.2;
-}
-
-.week-day-modal-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    overflow-y: auto;
-}
-
-.week-day-modal-event {
-    margin: 0;
-    padding: 5px 10px;
-    height: auto;
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 20px;
-}
-
 @media (max-width: 1100px) {
     .week-header {
         grid-template-columns: 50px repeat(7, 1fr);
@@ -366,6 +332,8 @@
     }
 
     .week-header-day-number {
+        width: 30px;
+        height: 30px;
         font-size: 20px;
     }
 
@@ -462,6 +430,8 @@
     }
 
     .week-header-day-number {
+        width: 24px;
+        height: 24px;
         font-size: 15px;
     }
 
@@ -472,6 +442,7 @@
 
     .week-all-day-grid {
         border-top-width: 1px;
+        border-bottom-width: 1px;
     }
 
     .week-all-day-col {

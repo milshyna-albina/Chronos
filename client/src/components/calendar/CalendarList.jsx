@@ -179,16 +179,20 @@ function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHoliday
                                                     return (
                                                         <li key={displayId} className="sidebar-member-row">
                                                             <div className="sidebar-member-content">
-                                                                <span className="sidebar-member-name profile-link-trigger" onClick={() => handleOpenProfile(displayId)}>
-                                                                    {getMemberName(member)} {member.status === 'pending' && '(pending)'}
-                                                                </span>
+                                                                <div className="sidebar-member-info">
+                                                                    <span className="sidebar-member-name" onClick={() => handleOpenProfile(displayId)}>
+                                                                        {getMemberName(member)}
+                                                                    </span>
+                                                                    <span className="sidebar-member-role-badge">({member.role})</span>
+                                                                </div>
 
-                                                                <select className="sidebar-member-select" value={member.role} onChange={(e) => handleRoleChange(cal.id, displayId, e.target.value)}>
-                                                                    <option value="viewer">Viewer</option>
-                                                                    <option value="editor">Editor</option>
-                                                                </select>
-
-                                                                <button className="sidebar-member-remove" title="Remove" onClick={() => handleRemoveMember(cal.id, displayId)} />
+                                                                <div className="sidebar-member-controls">
+                                                                    <select className="sidebar-member-select" value={member.role} onChange={(e) => handleRoleChange(cal.id, displayId, e.target.value)}>
+                                                                        <option value="viewer">Viewer</option>
+                                                                        <option value="editor">Editor</option>
+                                                                    </select>
+                                                                    <button type="button" className="sidebar-member-remove" onClick={() => handleRemoveMember(cal.id, displayId)} title="Remove" />
+                                                                </div>
                                                             </div>
                                                         </li>
                                                     );

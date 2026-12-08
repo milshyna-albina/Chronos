@@ -1,8 +1,56 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import DayEventsModal from '../DayEventsModal.jsx';
 import '../../../styles/calendar/views/week.css';
 
 function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEventClick }) {
     const [expandedDay, setExpandedDay] = useState(null);
+    const [now, setNow] = useState(() => new Date());
+    const scrollContainerRef = useRef(null);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setNow(new Date());
+        }, 60000);
+
+        return () => clearInterval(interval);
+    }, []);
+
+    const isSameDay = (dateA, dateB) => (
+        dateA.getFullYear() === dateB.getFullYear() &&
+        dateA.getMonth() === dateB.getMonth() &&
+        dateA.getDate() === dateB.getDate()
+    );
+
+    const getDayBounds = (date) => {
+        const dayStart = new Date(date);
+        dayStart.setHours(0, 0, 0, 0);
+        const dayEnd = new Date(dayStart);
+        dayEnd.setDate(dayEnd.getDate() + 1);
+        return { dayStart, dayEnd };
+    };
+
+    useEffect(() => {
+        const container = scrollContainerRef.current;
+        if (!container) return;
+
+        const frameId = requestAnimationFrame(() => {
+            const currentTime = new Date();
+            const hasTodayInWeek = currentWeekDays.some(
+                dayObj => dayObj?.fullDate && isSameDay(dayObj.fullDate, currentTime)
+            );
+
+            if (!hasTodayInWeek) {
+                container.scrollTop = 0;
+                return;
+            }
+
+            const targetMinutes = Math.max(0, currentTime.getHours() * 60 + currentTime.getMinutes() - 90);
+            const scrollRatio = targetMinutes / 1440;
+            container.scrollTop = container.scrollHeight * scrollRatio;
+        });
+
+        return () => cancelAnimationFrame(frameId);
+    }, [currentWeekDays]);
 
     const getEventTypeClass = (type) => {
         const normalized = String(type).toLowerCase();
@@ -76,11 +124,7 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
                 const columns = [];
 
                 currentWeekDays.forEach((day, index) => {
-                    const dayStart = new Date(day.fullDate);
-                    dayStart.setHours(0, 0, 0, 0);
-
-                    const dayEnd = new Date(dayStart);
-                    dayEnd.setDate(dayEnd.getDate() + 1);
+                    const { dayStart, dayEnd } = getDayBounds(day.fullDate);
 
                     if (eventStart < dayEnd && eventEnd >= dayStart) {
                         columns.push(index);
@@ -180,11 +224,7 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
     };
 
     const layoutTimedEvents = (dayObj) => {
-        const dayStart = new Date(dayObj.fullDate);
-        dayStart.setHours(0, 0, 0, 0);
-
-        const dayEnd = new Date(dayStart);
-        dayEnd.setDate(dayEnd.getDate() + 1);
+        const { dayStart, dayEnd } = getDayBounds(dayObj.fullDate);
 
         const timedEvents = getEventsForDay(dayObj.fullDate)
             .filter(event => !isAllDayOrMultiDay(event))
@@ -277,23 +317,24 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
 
     const allDay = buildAllDayLayer(2);
     const hasAnyAllDay = allDay.rowCount > 0;
-
-    const getExpandedWeekday = (date) => {
-        const idx = (date.getDay() + 6) % 7;
-        return dayNames[idx];
-    };
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const nowTopPercent = (nowMinutes / 1440) * 100;
 
     return (
         <div className="week-calendar">
             <div className="week-header">
                 <div className="week-header-corner"></div>
 
-                {currentWeekDays.map((dayObj, index) => (
-                    <div key={index} className="week-header-day" onClick={() => onDayClick(dayObj)}>
-                        <div className="week-header-day-name">{dayNames[index]}</div>
-                        <div className="week-header-day-number">{dayObj.dayNumber}</div>
-                    </div>
-                ))}
+                {currentWeekDays.map((dayObj, index) => {
+                    const isToday = dayObj?.fullDate && isSameDay(dayObj.fullDate, now);
+
+                    return (
+                        <div key={index} className={`week-header-day ${isToday ? 'week-header-day-today' : ''}`} onClick={() => onDayClick(dayObj)}>
+                            <div className="week-header-day-name">{dayNames[index]}</div>
+                            <div className="week-header-day-number">{dayObj.dayNumber}</div>
+                        </div>
+                    );
+                })}
             </div>
 
             {hasAnyAllDay && (
@@ -309,7 +350,7 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
 
                         <div className="week-all-day-events" style={{ gridTemplateRows: `repeat(${allDay.rowCount}, var(--all-day-slot-height))` }}>
                             {allDay.visibleBars.map(bar => (
-                                <div key={`allday-${bar.segKey}`} className="week-all-day-event"
+                                <div key={`all-day-${bar.segKey}`} className="week-all-day-event"
                                      style={{
                                          backgroundColor: bar.displayColor,
                                          gridColumn: `${bar.startCol + 1} / span ${bar.span}`,
@@ -323,7 +364,7 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
                             ))}
 
                             {allDay.moreButtons.map(more => (
-                                <button key={`allday-more-${more.col}`} type="button" className="week-all-day-more"
+                                <button key={`all-day-more-${more.col}`} type="button" className="week-all-day-more"
                                         style={{
                                             gridColumn: more.col + 1,
                                             gridRow: more.slot + 1
@@ -338,80 +379,74 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
                 </div>
             )}
 
-            <div className="week-body">
-                <div className="time-column">
-                    {Array.from({ length: 24 }, (_, hour) => (
-                        <div className="time-slot" key={hour}>
-                            {String(hour).padStart(2, '0')}:00
-                        </div>
-                    ))}
-                </div>
+            <div className="week-scroll-area" ref={scrollContainerRef}>
+                <div className="week-body">
+                    <div className="time-column">
+                        {Array.from({ length: 24 }, (_, hour) => (
+                            <div className="time-slot" key={hour}>
+                                {String(hour).padStart(2, '0')}:00
+                            </div>
+                        ))}
+                    </div>
 
-                {currentWeekDays.map((dayObj, index) => {
-                    const positionedEvents = layoutTimedEvents(dayObj);
+                    {currentWeekDays.map((dayObj, index) => {
+                        const positionedEvents = layoutTimedEvents(dayObj);
+                        const isToday = dayObj?.fullDate && isSameDay(dayObj.fullDate, now);
 
-                    return (
-                        <div className={`week-day-column ${index >= 5 ? 'week-day-column-weekend' : ''}`} key={index} onClick={() => onDayClick(dayObj)}>
-                            {Array.from({ length: 24 }, (_, hour) => (
-                                <div className="hour-slot" key={hour} onClick={(e) => handleSlotClick(e, dayObj, hour)}></div>
-                            ))}
+                        return (
+                            <div className={`week-day-column ${index >= 5 ? 'week-day-column-weekend' : ''}`} key={index} onClick={() => onDayClick(dayObj)}>
+                                {Array.from({ length: 24 }, (_, hour) => (
+                                    <div className="hour-slot" key={hour} onClick={(e) => handleSlotClick(e, dayObj, hour)}></div>
+                                ))}
 
-                            {positionedEvents.map(event => {
-                                const topPercent = (event.startMinutes / 1440) * 100;
-                                const heightPercent = (event.rawDuration / 1440) * 100;
-                                const isCompact = event.rawDuration <= 40;
-
-                                return (
-                                    <div className={`week-event ${isCompact ? 'week-event-compact' : ''}`} key={event.id}
-                                         style={{
-                                             top: `${topPercent}%`,
-                                             height: `calc(${heightPercent}% - 2px)`,
-                                             left: `calc(${event.leftPercent}% + 2px)`,
-                                             width: `calc(${event.widthPercent}% - 4px)`,
-                                             zIndex: event.zIndex,
-                                             backgroundColor: event.displayColor
-                                         }}
-                                         onClick={(e) => { e.stopPropagation(); onEventClick(e, event); }}
-                                    >
-                                        <div className="week-event-title">
-                                            <span className={getEventTypeClass(event.type)} title={event.type} />
-                                            <span className="week-event-title-text">{event.name}</span>
-                                        </div>
-                                        {!isCompact && (
-                                            <div className="week-event-time">
-                                                {formatEventTime(event.startDate, event.endDate)}
-                                            </div>
-                                        )}
+                                {isToday && (
+                                    <div className="week-current-time-line" style={{ top: `${nowTopPercent}%` }}>
+                                        <span className="week-current-time-dot" />
                                     </div>
-                                );
-                            })}
-                        </div>
-                    );
-                })}
+                                )}
+
+                                {positionedEvents.map(event => {
+                                    const topPercent = (event.startMinutes / 1440) * 100;
+                                    const heightPercent = (event.rawDuration / 1440) * 100;
+                                    const isCompact = event.rawDuration <= 40;
+
+                                    return (
+                                        <div className={`week-event ${isCompact ? 'week-event-compact' : ''}`} key={event.id}
+                                             style={{
+                                                 top: `${topPercent}%`,
+                                                 height: `calc(${heightPercent}% - 2px)`,
+                                                 left: `calc(${event.leftPercent}% + 2px)`,
+                                                 width: `calc(${event.widthPercent}% - 4px)`,
+                                                 zIndex: event.zIndex,
+                                                 backgroundColor: event.displayColor
+                                             }}
+                                             onClick={(e) => { e.stopPropagation(); onEventClick(e, event); }}
+                                        >
+                                            <div className="week-event-title">
+                                                <span className={getEventTypeClass(event.type)} title={event.type} />
+                                                <span className="week-event-title-text">{event.name}</span>
+                                            </div>
+                                            {!isCompact && (
+                                                <div className="week-event-time">
+                                                    {formatEventTime(event.startDate, event.endDate)}
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
 
-            {expandedDay && (
-                <div className="calendar-modal-overlay" onClick={() => setExpandedDay(null)}>
-                    <div className="week-day-modal" onClick={(e) => e.stopPropagation()}>
-                        <button type="button" className="week-day-modal-close" onClick={() => setExpandedDay(null)}>
-                            <span className="week-day-modal-close-icon" />
-                        </button>
-                        <div className="week-day-modal-header">
-                            <span className="week-day-modal-weekday">{getExpandedWeekday(expandedDay.fullDate)}</span>
-                            <span className="week-day-modal-number">{expandedDay.dayNumber}</span>
-                        </div>
-                        <div className="week-day-modal-list">
-                            {expandedDay.events.map(event => (
-                                <div key={event.id} className="week-all-day-event week-day-modal-event"
-                                     style={{ backgroundColor: event.displayColor }} onClick={(e) => { setExpandedDay(null); onEventClick(e, event); }}>
-                                    <span className={getEventTypeClass(event.type)} title={event.type} />
-                                    <span className="week-event-title-text">{event.name}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
+            <DayEventsModal
+                dayData={expandedDay}
+                dayNames={dayNames}
+                onClose={() => setExpandedDay(null)}
+                onEventClick={onEventClick}
+                onCreateClick={onDayClick}
+            />
         </div>
     );
 }

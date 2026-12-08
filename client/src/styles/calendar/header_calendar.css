@@ -67,7 +67,7 @@
     padding: 7px 20px;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-primary);
-    border-radius: 17px;
+    border-radius: 15px;
     color: var(--text-primary);
     font-family: inherit;
     font-size: 16px;
@@ -75,6 +75,10 @@
     white-space: nowrap;
     cursor: pointer;
     flex-shrink: 0;
+}
+
+.calendar-today-btn:hover {
+    background-color: var(--bg-hover);
 }
 
 .calendar-nav-arrows {

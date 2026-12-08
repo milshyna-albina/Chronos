@@ -8,15 +8,15 @@ const api = axios.create({
 
 api.interceptors.response.use((response) => response, (error) => {
     const isLogin = error.config && error.config.url.includes('/login');
-    const isCheckAuth = error.config && error.config.url.includes('/users/current');
+    const isCheckAuth = error.config && error.config.url.includes('/auth/status');
 
     if (error.response && (error.response.status === 401 || error.response.status === 403)) {
         if (isCheckAuth) {
             return Promise.reject(error);
         }
         if (!isLogin) {
-            if (window.location.pathname !== '/login') {
-                window.location.href = '/login';
+            if (window.location.pathname !== '/') {
+                window.location.href = '/';
             }
         }
     }

@@ -48,19 +48,34 @@
     border-right: none;
 }
 
+.month-day-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 2px 2px 0;
+}
+
 .month-day-number {
-    display: block;
-    text-align: right;
-    padding: 0 4px 4px 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
     font-size: 16px;
     font-weight: 600;
     color: var(--text-primary);
-    line-height: 20px;
+    line-height: 1;
 }
 
 .month-day-outside {
     color: var(--text-secondary);
     opacity: 0.5;
+}
+
+.month-day-today {
+    background-color: var(--border-primary);
+    color: var(--bg-surface);
+    opacity: 1;
 }
 
 .month-week-events {
@@ -100,8 +115,8 @@
 }
 
 .month-event .event-type-icon {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
 }
 
 .month-event-name {
@@ -135,82 +150,6 @@
     background-color: var(--bg-hover);
 }
 
-.month-day-modal {
-    position: relative;
-    width: 280px;
-    max-width: 90vw;
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    padding: 15px 20px 20px;
-    background-color: var(--bg-surface);
-    border: 2px solid var(--border-primary);
-    border-radius: 20px;
-}
-
-.month-day-modal-close {
-    position: absolute;
-    top: 12px;
-    right: 15px;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.month-day-modal-close-icon {
-    display: inline-block;
-    width: 15px;
-    height: 15px;
-    background-image: url('../../../assets/plus.png');
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    transform: rotate(45deg);
-}
-
-.month-day-modal-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.month-day-modal-weekday {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-}
-
-.month-day-modal-number {
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.2;
-}
-
-.month-day-modal-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    overflow-y: auto;
-}
-
-.month-day-modal-event {
-    margin: 0;
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 20px;
-}
-
 @media (max-width: 1100px) {
     .month-weekday {
         font-size: 15px;
@@ -225,9 +164,9 @@
     }
 
     .month-day-number {
-        font-size: 14px;
-        line-height: 18px;
-        padding: 0 4px 2px 0;
+        width: 20px;
+        height: 20px;
+        font-size: 13px;
     }
 
     .month-week-events {
@@ -290,9 +229,9 @@
     }
 
     .month-day-number {
-        font-size: 11px;
-        line-height: 15px;
-        padding: 0 2px 2px 0;
+        width: 17px;
+        height: 17px;
+        font-size: 10px;
     }
 
     .month-week-events {

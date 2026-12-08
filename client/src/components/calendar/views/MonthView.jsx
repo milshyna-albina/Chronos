@@ -1,8 +1,16 @@
 import { useState } from 'react';
+import DayEventsModal from '../DayEventsModal.jsx';
 import '../../../styles/calendar/views/month.css';
 
 function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick }) {
     const [expandedDay, setExpandedDay] = useState(null);
+
+    const today = new Date();
+    const isSameDay = (dateA, dateB) => (
+        dateA.getFullYear() === dateB.getFullYear() &&
+        dateA.getMonth() === dateB.getMonth() &&
+        dateA.getDate() === dateB.getDate()
+    );
 
     const getEventTypeClass = (type) => {
         const normalized = String(type).toLowerCase();
@@ -220,13 +228,19 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
         return (
             <div key={weekIndex} className={`month-week-row ${isLastWeek ? 'month-week-row-last' : ''}`}>
                 <div className="month-week-cells">
-                    {week.map((dayObj, dayIndex) => (
-                        <div key={dayIndex} className={`month-cell ${dayIndex >= 5 ? 'month-cell-weekend' : ''}`} onClick={() => dayObj && onDayClick(dayObj)}>
-                            <div className={`month-day-number ${dayObj?.isOutside ? 'month-day-outside' : ''}`}>
-                                {dayObj?.dayNumber || ''}
+                    {week.map((dayObj, dayIndex) => {
+                        const isToday = dayObj?.fullDate && isSameDay(dayObj.fullDate, today);
+
+                        return (
+                            <div key={dayIndex} className={`month-cell ${dayIndex >= 5 ? 'month-cell-weekend' : ''}`} onClick={() => dayObj && onDayClick(dayObj)}>
+                                <div className="month-day-header">
+                                    <span className={`month-day-number ${dayObj?.isOutside ? 'month-day-outside' : ''} ${isToday ? 'month-day-today' : ''}`}>
+                                        {dayObj?.dayNumber || ''}
+                                    </span>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
 
                 {renderBreakpointLayer(week, weekIndex, 4, 'month-layer-desktop')}
@@ -234,11 +248,6 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
                 {renderBreakpointLayer(week, weekIndex, 2, 'month-layer-mobile')}
             </div>
         );
-    };
-
-    const getExpandedWeekday = (date) => {
-        const idx = (date.getDay() + 6) % 7;
-        return dayNames[idx];
     };
 
     return (
@@ -253,27 +262,13 @@ function MonthView({ weeks, dayNames, getEventsForDay, onDayClick, onEventClick 
                 {weeks.map((week, weekIndex) => renderMonthWeek(week, weekIndex))}
             </div>
 
-            {expandedDay && (
-                <div className="calendar-modal-overlay" onClick={() => setExpandedDay(null)}>
-                    <div className="month-day-modal" onClick={(e) => e.stopPropagation()}>
-                        <button type="button" className="month-day-modal-close" onClick={() => setExpandedDay(null)}>
-                            <span className="month-day-modal-close-icon" />
-                        </button>
-                        <div className="month-day-modal-header">
-                            <span className="month-day-modal-weekday">{getExpandedWeekday(expandedDay.fullDate)}</span>
-                            <span className="month-day-modal-number">{expandedDay.dayNumber}</span>
-                        </div>
-                        <div className="month-day-modal-list">
-                            {expandedDay.events.map(event => (
-                                <div key={event.id} className="month-event month-day-modal-event" style={{ backgroundColor: event.displayColor }} onClick={(e) => { setExpandedDay(null); onEventClick(e, event); }}>
-                                    <span className={getEventTypeClass(event.type)} title={event.type} />
-                                    <span className="month-event-name">{event.name}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
+            <DayEventsModal
+                dayData={expandedDay}
+                dayNames={dayNames}
+                onClose={() => setExpandedDay(null)}
+                onEventClick={onEventClick}
+                onCreateClick={onDayClick}
+            />
         </div>
     );
 }

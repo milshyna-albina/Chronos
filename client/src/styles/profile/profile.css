@@ -405,11 +405,11 @@
 }
 
 .profile-password-input-group .password-toggle.eye-open {
-    background-image: url('../../assets/eyeopened.png');
+    background-image: url('../../assets/eyeclosed.png');
 }
 
 .profile-password-input-group .password-toggle.eye-closed {
-    background-image: url('../../assets/eyeclosed.png');
+    background-image: url('../../assets/eyeopened.png');
 }
 
 .profile-password-input-group .password-toggle:hover {
