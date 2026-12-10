@@ -550,6 +550,20 @@
     line-height: 1.4;
 }
 
+.login-bottom-error {
+    min-height: 20px;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 0;
+    color: #E74C65;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+}
+
 .login-confirm-container {
     min-height: 0;
     height: auto;

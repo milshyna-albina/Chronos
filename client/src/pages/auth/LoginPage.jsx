@@ -3,18 +3,18 @@ import { Link, useNavigate } from 'react-router-dom';
 import { loginUser } from '../../services/authService.js';
 import { useAuthContext } from '../../context/AuthContext.js';
 import { validateLoginForm } from '../../utils/validation.js';
-
 import authImage from '../../assets/authpic.png';
 import authSmallImage from '../../assets/authpic2.png';
 import eyeIcon from '../../assets/eyeopened.png';
 import eyeClosedIcon from '../../assets/eyeclosed.png';
-
 import '../../styles/auth/auth.css';
 
 function LoginPage() {
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [errors, setErrors] = useState({});
+    const [isInvalidCredentials, setIsInvalidCredentials] = useState(false);
+    const [bottomError, setBottomError] = useState('');
     const [serverError, setServerError] = useState('');
     const [userEmail, setUserEmail] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -37,12 +37,16 @@ function LoginPage() {
             [name]: ''
         }));
 
+        setIsInvalidCredentials(false);
+        setBottomError('');
         setServerError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setServerError('');
+        setBottomError('');
+        setIsInvalidCredentials(false);
         setUserEmail('');
 
         const validationErrors = validateLoginForm(identifier, password);
@@ -70,10 +74,8 @@ function LoginPage() {
                 error.response?.data?.message || 'Server error';
 
             if (errorMessage === 'Invalid credentials.') {
-                setErrors({
-                    identifier: 'Invalid login or email',
-                    password: 'Incorrect password'
-                });
+                setIsInvalidCredentials(true);
+                setBottomError('Invalid credentials.');
             } else if (
                 errorMessage === 'Please confirm your email first.'
             ) {
@@ -138,7 +140,9 @@ function LoginPage() {
                                 maxLength={30}
                                 value={identifier}
                                 className={
-                                    errors.identifier ? 'input-error' : ''
+                                    errors.identifier || isInvalidCredentials
+                                        ? 'input-error'
+                                        : ''
                                 }
                                 onChange={(e) =>
                                     handleChange('identifier', e.target.value)
@@ -161,7 +165,9 @@ function LoginPage() {
                                     placeholder="enter password..."
                                     value={password}
                                     className={
-                                        errors.password ? 'input-error' : ''
+                                        errors.password || isInvalidCredentials
+                                            ? 'input-error'
+                                            : ''
                                     }
                                     onChange={(e) =>
                                         handleChange('password', e.target.value)
@@ -187,12 +193,14 @@ function LoginPage() {
                             </span>
                         </div>
 
-                        <p className="login-server-error">
-                            {serverError || '\u00A0'}
-                        </p>
+                        {serverError && (
+                            <p className="login-server-error">
+                                {serverError}
+                            </p>
+                        )}
 
-                        <div className="login-confirm-container">
-                            {userEmail && (
+                        {userEmail && (
+                            <div className="login-confirm-container">
                                 <button
                                     type="button"
                                     className="login-confirm-button"
@@ -200,8 +208,8 @@ function LoginPage() {
                                 >
                                     Confirm email
                                 </button>
-                            )}
-                        </div>
+                            </div>
+                        )}
 
                         <button
                             type="submit"
@@ -209,6 +217,12 @@ function LoginPage() {
                         >
                             Log in
                         </button>
+
+                        {bottomError && (
+                            <p className="login-bottom-error">
+                                {bottomError}
+                            </p>
+                        )}
                     </form>
 
                     <div className="login-links">
