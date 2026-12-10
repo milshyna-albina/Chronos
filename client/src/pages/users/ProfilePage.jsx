@@ -1,4 +1,3 @@
-
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext.js';
@@ -15,6 +14,7 @@ import {
 } from '../../utils/validation.js';
 import ProfileHeader from '../../components/profile/ProfileHeader.jsx';
 import '../../styles/profile/profile.css';
+import '../../styles/profile/delete_modal.css';
 
 function ProfilePage() {
     const { user, login, logout } = useAuthContext();
@@ -27,6 +27,8 @@ function ProfilePage() {
     const [avatar, setAvatar] = useState(null);
     const [isPasswordOpen, setIsPasswordOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const [oldPassword, setOldPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
@@ -124,21 +126,30 @@ function ProfilePage() {
         navigate(-1);
     };
 
-    const handleDelete = async () => {
-        const confirmed = window.confirm(
-            'Are you sure you want to delete your account?'
-        );
+    const handleOpenDeleteModal = () => {
+        setIsDeleteModalOpen(true);
+    };
 
-        if (!confirmed) return;
+    const handleCloseDeleteModal = () => {
+        if (isDeleting) return;
+        setIsDeleteModalOpen(false);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (isDeleting) return;
+        setIsDeleting(true);
 
         try {
             await deleteUser();
             await logout();
         } catch (err) {
+            setIsDeleteModalOpen(false);
             setErrors((prev) => ({
                 ...prev,
                 general: err.response?.data?.message || 'Server error'
             }));
+        } finally {
+            setIsDeleting(false);
         }
     };
 
@@ -432,13 +443,59 @@ function ProfilePage() {
                     <button
                         type="button"
                         className="profile-delete-button"
-                        onClick={handleDelete}
+                        onClick={handleOpenDeleteModal}
                     >
                         <span className="profile-delete-icon"></span>
                         Delete account
                     </button>
                 </form>
             </main>
+
+            {isDeleteModalOpen && (
+                <div
+                    className="delete-modal-overlay"
+                    onClick={handleCloseDeleteModal}
+                >
+                    <div
+                        className="delete-modal-card"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="delete-modal-bunny" />
+
+                        <h2 className="delete-modal-title">
+                            Delete your account?
+                        </h2>
+
+                        <p className="delete-modal-subtitle">
+                            This action cannot be undone. This will permanently
+                            delete your account, profile and all associated
+                            data.
+                        </p>
+
+                        <div className="delete-modal-actions">
+                            <button
+                                type="button"
+                                className="delete-modal-confirm-btn"
+                                onClick={handleConfirmDelete}
+                                disabled={isDeleting}
+                            >
+                                <span className="delete-modal-icon delete-modal-trash-icon"></span>
+                                <span>{isDeleting ? 'Deleting...' : 'Delete'}</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className="delete-modal-cancel-btn"
+                                onClick={handleCloseDeleteModal}
+                                disabled={isDeleting}
+                            >
+                                <span className="delete-modal-icon delete-modal-close-icon"></span>
+                                <span>Cancel</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

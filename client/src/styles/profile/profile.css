@@ -7,7 +7,7 @@
     background-position: center;
     background-repeat: repeat;
     background-attachment: fixed;
-    font-family: Arial, sans-serif;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: #96625e;
     overflow-x: hidden;
 }
@@ -611,7 +611,6 @@
         gap: 6px;
         margin-bottom: 24px;
     }
-
 
     .profile-field label {
         padding-left: 5px;
