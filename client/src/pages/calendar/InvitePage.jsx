@@ -3,9 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getCalendarsWithEvents, respondToInvite } from '../../services/calendarService.js';
 import { respondToEventInvite } from '../../services/eventService.js';
 import { useAuthContext } from '../../context/AuthContext.js';
+import ProfileHeader from '../../components/profile/ProfileHeader.jsx';
+import '../../styles/calendar/join_calendar.css';
 
 function InvitePage({ type }) {
-    const { user } = useAuthContext();
+    const { user, logout } = useAuthContext();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const targetId = searchParams.get('id');
@@ -16,10 +18,10 @@ function InvitePage({ type }) {
     const fetchInvite = useCallback(() => {
         getCalendarsWithEvents('', '')
             .then(data => {
-                let invite = null;
+                let foundInvite = null;
                 if (type === 'event') {
                     const eventsList = data.pendingEvents || data.invitedEvents || [];
-                    invite = eventsList.find(ev => {
+                    foundInvite = eventsList.find(ev => {
                         const participant = ev.participants?.find(p =>
                             String(p.user?.id || p.user) === String(user.id)
                         );
@@ -27,7 +29,7 @@ function InvitePage({ type }) {
                     });
                 } else {
                     const calendarsList = data.pendingCalendars || data.shared || [];
-                    invite = calendarsList.find(cal => {
+                    foundInvite = calendarsList.find(cal => {
                         const member = cal.sharedWith?.find(m =>
                             String(m.user?.id || m.user) === String(user.id)
                         );
@@ -35,8 +37,8 @@ function InvitePage({ type }) {
                     });
                 }
 
-                if (invite) {
-                    setInvite(invite);
+                if (foundInvite) {
+                    setInvite(foundInvite);
                 } else {
                     navigate('/calendar');
                 }
@@ -68,17 +70,56 @@ function InvitePage({ type }) {
         }
     };
 
-    return (
-        <div>
-            {invite && (
-                <div>
-                    <p>You have been invited to join {invite.name} by {type === 'event' ? invite?.createdBy?.login : invite?.owner?.login}.</p>
-                    <button type="button" onClick={() => handleResponse('accept')}>Accept</button>
-                    <button type="button" onClick={() => handleResponse('decline')}>Decline</button>
-                </div>
-            )}
+    const inviterLogin = type === 'event' ? invite?.createdBy?.login : invite?.owner?.login;
 
-            {error && <p>{error}</p>}
+    return (
+        <div className="join-link-page">
+            <ProfileHeader user={user} onLogout={logout} />
+
+            <main className="join-link-main">
+                {(invite || error) && (
+                    <div className="join-link-card">
+                        <div className="join-link-bow" />
+
+                        <div className="join-link-content">
+                            <div className="join-link-bunny" />
+
+                            <div className="join-link-message">
+                                {invite && (
+                                    <p className="join-link-title">
+                                        You have been invited
+                                        <br />
+                                        to join <span className="join-link-highlight">{invite.name}</span>
+                                        <br />
+                                        by <span className="join-link-highlight">{inviterLogin}</span>
+                                    </p>
+                                )}
+
+                                {error && <p className="join-link-error">{error}</p>}
+                            </div>
+                        </div>
+
+                        {invite && (
+                            <div className="join-link-actions">
+                                <button
+                                    type="button"
+                                    className="join-link-btn join-link-accept"
+                                    onClick={() => handleResponse('accept')}
+                                >
+                                    Accept
+                                </button>
+                                <button
+                                    type="button"
+                                    className="join-link-btn join-link-decline"
+                                    onClick={() => handleResponse('decline')}
+                                >
+                                    Decline
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </main>
         </div>
     );
 }
