@@ -7,6 +7,7 @@ import { COUNTRIES } from '../../utils/countries.js';
 import { validateRegistrationForm, validatePassword, getEmailError } from '../../utils/validation.js';
 import ProfileHeader from '../../components/profile/ProfileHeader.jsx';
 import '../../styles/profile/profile.css';
+import '../../styles/profile/delete_modal.css';
 
 function EditProfilePage() {
     const { user, login, logout } = useAuthContext();
@@ -187,7 +188,16 @@ function EditProfilePage() {
         navigate('/profile');
     };
 
-    const handleDelete = async () => {
+    const handleOpenDeleteModal = () => {
+        setIsDeleteModalOpen(true);
+    };
+
+    const handleCloseDeleteModal = () => {
+        if (isDeleting) return;
+        setIsDeleteModalOpen(false);
+    };
+
+    const handleConfirmDelete = async () => {
         if (isDeleting) return;
         setIsDeleting(true);
 
@@ -426,7 +436,7 @@ function EditProfilePage() {
                         </button>
                     </div>
 
-                    <button type="button" className="profile-delete-button" onClick={() => setIsDeleteModalOpen(true)}>
+                    <button type="button" className="profile-delete-button" onClick={handleOpenDeleteModal}>
                         <span className="profile-delete-icon"></span>
                         Delete account
                     </button>
@@ -434,22 +444,25 @@ function EditProfilePage() {
             </main>
 
             {isDeleteModalOpen && (
-                <div className="profile-modal-overlay" onClick={() => !isDeleting && setIsDeleteModalOpen(false)}>
-                    <div className="profile-modal-card" onClick={(e) => e.stopPropagation()}>
-                        <h2 className="profile-modal-title">Delete account?</h2>
-                        <p className="profile-modal-text">
-                            Are you sure you want to delete your account? All your calendars and events will be permanently removed.
+                <div className="delete-modal-overlay" onClick={handleCloseDeleteModal}>
+                    <div className="delete-modal-card" onClick={(e) => e.stopPropagation()}>
+                        <div className="delete-modal-bunny" />
+                        <h2 className="delete-modal-title">
+                            Delete your account?
+                        </h2>
+                        <p className="delete-modal-subtitle">
+                            This action cannot be undone. This will permanently
+                            delete your account, profile and all associated
+                            data.
                         </p>
-
-                        <div className="profile-modal-actions">
-                            <button type="button" className="profile-modal-confirm-btn" onClick={handleDelete} disabled={isDeleting}>
-                                <span className="profile-modal-confirm-icon"></span>
-                                Delete
+                        <div className="delete-modal-actions">
+                            <button type="button" className="delete-modal-confirm-btn" onClick={handleConfirmDelete} disabled={isDeleting}>
+                                <span className="delete-modal-icon delete-modal-trash-icon"></span>
+                                <span>{isDeleting ? 'Deleting...' : 'Delete'}</span>
                             </button>
-
-                            <button type="button" className="profile-cancel-button" onClick={() => setIsDeleteModalOpen(false)} disabled={isDeleting}>
-                                <span className="profile-cancel-icon"></span>
-                                Cancel
+                            <button type="button" className="delete-modal-cancel-btn" onClick={handleCloseDeleteModal} disabled={isDeleting}>
+                                <span className="delete-modal-icon delete-modal-close-icon"></span>
+                                <span>Cancel</span>
                             </button>
                         </div>
                     </div>
