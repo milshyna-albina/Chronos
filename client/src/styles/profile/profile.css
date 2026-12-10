@@ -81,7 +81,7 @@
 .profile-edit-avatar {
     width: 85px;
     height: 85px;
-    border: 2px solid var(--border-primary);
+    border: 1px solid var(--text-primary);
     object-fit: cover;
 }
 
@@ -104,7 +104,7 @@
 }
 
 .profile-avatar-camera:hover {
-    background-color: #f58eaa;
+    background-color: var(--bg-hover-dark);
 }
 
 .profile-avatar-input {
@@ -293,14 +293,14 @@
 }
 
 .profile-save-button {
-    background-color: #ffa8bd;
-    border: 1px solid #ffa8bd;
+    background-color: var(--border-primary);
+    border: 1px solid var(--border-primary);
     color: white;
     box-shadow: 0 2px 6px rgba(150, 98, 94, 0.15);
 }
 
 .profile-save-button:hover {
-    background-color: #f58eaa;
+    background-color: var(--bg-hover-dark);
 }
 
 .profile-cancel-button {
@@ -311,7 +311,7 @@
 }
 
 .profile-cancel-button:hover {
-    background-color: var(--bg-weekday);
+    background-color: var(--bg-hover);
 }
 
 .profile-save-icon,
@@ -422,6 +422,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    background-image: url('../../assets/card4.png');
 }
 
 .profile-view-body {
@@ -431,6 +432,7 @@
     gap: 20px;
     margin-top: 10px;
 }
+
 .profile-view-body .profile-avatar-section {
     flex-shrink: 0;
     margin-bottom: 0;
@@ -485,7 +487,6 @@
     background-size: 28px 28px;
 }
 
-
 .profile-view-value {
     color: var(--text-primary);
     font-family: inherit;
@@ -531,7 +532,7 @@
 }
 
 .profile-view-actions .profile-close-button:hover {
-    background-color: var(--bg-weekday);
+    background-color: var(--bg-hover);
     box-shadow: 0 4px 9px rgba(255, 168, 189, 0.5);
 }
 
@@ -682,5 +683,4 @@
     .profile-view-value {
         font-size: 14px;
     }
-
 }
