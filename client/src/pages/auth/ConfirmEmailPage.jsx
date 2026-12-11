@@ -10,6 +10,7 @@ function ConfirmEmailPage() {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [resendCooldown, setResendCooldown] = useState(0);
+    const [isResending, setIsResending] = useState(false);
     const inputsRef = useRef([]);
     const navigate = useNavigate();
     const location = useLocation();
@@ -86,7 +87,7 @@ function ConfirmEmailPage() {
     };
 
     const handleResend = async () => {
-        if (resendCooldown > 0) {
+        if (resendCooldown > 0 || isResending) {
             return;
         }
 
@@ -98,18 +99,27 @@ function ConfirmEmailPage() {
             return;
         }
 
+        setIsResending(true);
+
         try {
             const result = await resendCode(email);
 
             setMessage(result.message || 'A new confirmation code has been sent.');
             setResendCooldown(60);
         } catch (error) {
-            if (error.response?.status === 429) {
-                setError(error.response?.data?.message || 'Too many requests. Please try again later.');
+            const serverMessage = error.response?.data?.message || '';
+            const waitSecondsMatch = serverMessage.match(/Please wait (\d+) seconds/i);
+
+            if (error.response?.status === 429 && waitSecondsMatch) {
+                setResendCooldown(Number(waitSecondsMatch[1]) || 60);
+            } else if (error.response?.status === 429) {
+                setError(serverMessage || 'Too many requests. Please try again later.');
                 setResendCooldown(60);
             } else {
-                setError(error.response?.data?.message || 'Server error');
+                setError(serverMessage || 'Server error');
             }
+        } finally {
+            setIsResending(false);
         }
     };
 
@@ -170,7 +180,7 @@ function ConfirmEmailPage() {
                         <button
                             type="button"
                             onClick={handleResend}
-                            disabled={resendCooldown > 0}
+                            disabled={resendCooldown > 0 || isResending}
                         >
                             {resendCooldown > 0
                                 ? `Resend code (${resendCooldown}s)`
