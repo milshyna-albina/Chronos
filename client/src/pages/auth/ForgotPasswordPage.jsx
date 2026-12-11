@@ -10,6 +10,7 @@ function ForgotPasswordPage() {
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [cooldown, setCooldown] = useState(0);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
         if (cooldown <= 0) return;
@@ -23,13 +24,14 @@ function ForgotPasswordPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (cooldown > 0) return;
+        if (cooldown > 0 || isSubmitting) return;
         setError('');
         setMessage('');
         if (!email.trim()) {
             setError('This field is required');
             return;
         }
+        setIsSubmitting(true);
         try {
             const result = await forgotPassword(email);
             if (result.message) {
@@ -45,6 +47,8 @@ function ForgotPasswordPage() {
                 return;
             }
             setError(error.response?.data?.message || 'Server error');
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -85,13 +89,10 @@ function ForgotPasswordPage() {
                                     handleEmailChange(e.target.value)
                                 }
                             />
-                            <span className="field-error">
-                                {error || '\u00A0'}
+                            <span className={error ? 'field-error' : 'forgot-password-success'}>
+                                {error || message || '\u00A0'}
                             </span>
                         </div>
-                        <p className="forgot-password-success">
-                            {message || '\u00A0'}
-                        </p>
                         <div className="forgot-password-buttons">
                             <Link
                                 to="/login"
@@ -99,7 +100,7 @@ function ForgotPasswordPage() {
                             >
                                 Back to login
                             </Link>
-                            <button type="submit" className="forgot-submit" disabled={cooldown > 0}>
+                            <button type="submit" className="forgot-submit" disabled={cooldown > 0 || isSubmitting}>
                                 {cooldown > 0 ? `Reset (${cooldown}s)` : 'Reset'}
                             </button>
                         </div>
