@@ -1,7 +1,8 @@
 services:
-  mongo:
+  mongo-dev:
+    profiles: ["dev"]
     image: mongo:latest
-    container_name: chronos-mongo
+    container_name: chronos-mongo-dev
     restart: unless-stopped
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
@@ -9,16 +10,18 @@ services:
     ports:
       - "27017:27017"
     volumes:
-      - mongo_data:/data/db
+      - mongo_data_dev:/data/db
     networks:
       - chronos
 
-  api:
+  api-dev:
+    profiles: ["dev"]
     build:
       context: ./API
       dockerfile: Dockerfile
+      target: dev
     image: chronos-api:dev
-    container_name: chronos-api
+    container_name: chronos-api-dev
     restart: unless-stopped
     env_file: ./API/.env
     ports:
@@ -26,17 +29,20 @@ services:
     volumes:
       - ./API:/app
       - /app/node_modules
+      - uploads_data_dev:/app/uploads
     networks:
       - chronos
     depends_on:
-      - mongo
+      - mongo-dev
 
-  client:
+  client-dev:
+    profiles: ["dev"]
     build:
       context: ./client
       dockerfile: Dockerfile
+      target: dev
     image: chronos-client:dev
-    container_name: chronos-client
+    container_name: chronos-client-dev
     restart: unless-stopped
     ports:
       - "5173:5173"
@@ -46,10 +52,61 @@ services:
     networks:
       - chronos
     depends_on:
+      - api-dev
+
+  mongo:
+    profiles: ["prod"]
+    image: mongo:latest
+    container_name: chronos-mongo
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    volumes:
+      - mongo_data_prod:/data/db
+    networks:
+      - chronos
+
+  api:
+    profiles: ["prod"]
+    build:
+      context: ./API
+      dockerfile: Dockerfile
+      target: prod
+    image: chronos-api:prod
+    container_name: chronos-api
+    restart: unless-stopped
+    env_file: ./API/.env.prod
+    ports:
+      - "5001:5001"
+    volumes:
+      - uploads_data_prod:/app/uploads
+    networks:
+      - chronos
+    depends_on:
+      - mongo
+
+  client:
+    profiles: ["prod"]
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: prod
+    image: chronos-client:prod
+    container_name: chronos-client
+    restart: unless-stopped
+    ports:
+      - "4173:4173"
+    networks:
+      - chronos
+    depends_on:
       - api
 
 volumes:
-  mongo_data:
+  mongo_data_dev:
+  mongo_data_prod:
+  uploads_data_dev:
+  uploads_data_prod:
 
 networks:
   chronos:
