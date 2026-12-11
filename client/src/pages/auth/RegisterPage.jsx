@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../../services/authService.js';
@@ -21,6 +20,7 @@ function RegisterPage() {
     const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
     const [errors, setErrors] = useState({});
     const [serverError, setServerError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
 
     const handleChange = (name, value) => {
@@ -57,6 +57,11 @@ function RegisterPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (isSubmitting) {
+            return;
+        }
+
         setServerError('');
 
         const validationErrors = validateRegistrationForm(
@@ -71,6 +76,8 @@ function RegisterPage() {
         if (Object.keys(validationErrors).length > 0) {
             return;
         }
+
+        setIsSubmitting(true);
 
         try {
             const country = await detectCountryByIP();
@@ -109,6 +116,8 @@ function RegisterPage() {
             } else {
                 setServerError(message);
             }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -141,6 +150,7 @@ function RegisterPage() {
                                 placeholder="enter login..."
                                 maxLength={30}
                                 value={login}
+                                disabled={isSubmitting}
                                 className={errors.login ? 'input-error' : ''}
                                 onChange={(e) => handleChange('login', e.target.value)}
                             />
@@ -156,6 +166,7 @@ function RegisterPage() {
                                 id="email"
                                 placeholder="enter email address..."
                                 value={email}
+                                disabled={isSubmitting}
                                 className={errors.email ? 'input-error' : ''}
                                 onChange={(e) => handleChange('email', e.target.value)}
                             />
@@ -173,6 +184,7 @@ function RegisterPage() {
                                     placeholder="enter password..."
                                     maxLength={50}
                                     value={password}
+                                    disabled={isSubmitting}
                                     className={errors.password ? 'input-error' : ''}
                                     onChange={(e) => handleChange('password', e.target.value)}
                                 />
@@ -181,6 +193,7 @@ function RegisterPage() {
                                     <button
                                         type="button"
                                         className="password-toggle"
+                                        disabled={isSubmitting}
                                         onClick={() => setShowPassword(prev => !prev)}
                                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     >
@@ -207,6 +220,7 @@ function RegisterPage() {
                                     placeholder="confirm password..."
                                     maxLength={50}
                                     value={passwordConfirmation}
+                                    disabled={isSubmitting}
                                     className={errors.passwordConfirmation ? 'input-error' : ''}
                                     onChange={(e) => handleChange('passwordConfirmation', e.target.value)}
                                 />
@@ -215,6 +229,7 @@ function RegisterPage() {
                                     <button
                                         type="button"
                                         className="password-toggle"
+                                        disabled={isSubmitting}
                                         onClick={() => setShowPasswordConfirmation(prev => !prev)}
                                         aria-label={showPasswordConfirmation ? 'Hide password' : 'Show password'}
                                     >
@@ -230,13 +245,17 @@ function RegisterPage() {
                             </span>
                         </div>
 
+                        <button
+                            type="submit"
+                            className="register-submit"
+                            disabled={isSubmitting}
+                        >
+                            {isSubmitting ? 'Registering...' : 'Register'}
+                        </button>
+
                         <p className="register-server-error">
                             {serverError || '\u00A0'}
                         </p>
-
-                        <button type="submit" className="register-submit">
-                            Register
-                        </button>
                     </form>
 
                     <div className="register-login-link">

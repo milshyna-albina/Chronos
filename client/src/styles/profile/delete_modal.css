@@ -85,7 +85,7 @@
 }
 
 .delete-modal-confirm-btn:hover:not(:disabled) {
-  background-color: #f58eaa;
+  background-color: var(--bg-hover-dark);
 }
 
 .delete-modal-cancel-btn {
@@ -96,8 +96,8 @@
 }
 
 .delete-modal-cancel-btn:hover:not(:disabled) {
-  background-color: var(--bg-page);
-  border-color: var(--border-primary);
+  background-color: var(--bg-hover-light);
+  border: 1.5px solid var(--border-divider);
 }
 
 .delete-modal-confirm-btn:disabled,

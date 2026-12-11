@@ -133,11 +133,11 @@
 }
 
 .get-started:hover {
-    background-color: #f58fa5;
+    background-color: var(--bg-hover-dark);
 }
 
 .hero-login:hover {
-    background-color: #fff0f2;
+    background-color: var(--bg-hover);
 }
 
 .hero-preview {

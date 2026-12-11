@@ -15,9 +15,10 @@ function LoginPage() {
     const [errors, setErrors] = useState({});
     const [isInvalidCredentials, setIsInvalidCredentials] = useState(false);
     const [bottomError, setBottomError] = useState('');
-    const [serverError, setServerError] = useState('');
+    const [isUnconfirmedEmail, setIsUnconfirmedEmail] = useState(false);
     const [userEmail, setUserEmail] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const { login } = useAuthContext();
     const navigate = useNavigate();
 
@@ -39,14 +40,19 @@ function LoginPage() {
 
         setIsInvalidCredentials(false);
         setBottomError('');
-        setServerError('');
+        setIsUnconfirmedEmail(false);
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setServerError('');
+
+        if (isSubmitting) {
+            return;
+        }
+
         setBottomError('');
         setIsInvalidCredentials(false);
+        setIsUnconfirmedEmail(false);
         setUserEmail('');
 
         const validationErrors = validateLoginForm(identifier, password);
@@ -56,6 +62,8 @@ function LoginPage() {
         if (Object.keys(validationErrors).length > 0) {
             return;
         }
+
+        setIsSubmitting(true);
 
         try {
             const result = await loginUser({
@@ -67,7 +75,7 @@ function LoginPage() {
                 login(result.user);
                 navigate('/calendar');
             } else {
-                setServerError(result.message || 'Login failed');
+                setBottomError(result.message || 'Login failed');
             }
         } catch (error) {
             const errorMessage =
@@ -79,7 +87,8 @@ function LoginPage() {
             } else if (
                 errorMessage === 'Please confirm your email first.'
             ) {
-                setServerError(errorMessage);
+                setIsUnconfirmedEmail(true);
+                setBottomError(errorMessage);
 
                 if (error.response?.data?.email) {
                     setUserEmail(error.response.data.email);
@@ -97,8 +106,10 @@ function LoginPage() {
                     password: errorMessage
                 });
             } else {
-                setServerError(errorMessage);
+                setBottomError(errorMessage);
             }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -139,6 +150,7 @@ function LoginPage() {
                                 placeholder="enter login or email..."
                                 maxLength={30}
                                 value={identifier}
+                                disabled={isSubmitting}
                                 className={
                                     errors.identifier || isInvalidCredentials
                                         ? 'input-error'
@@ -164,6 +176,7 @@ function LoginPage() {
                                     maxLength={50}
                                     placeholder="enter password..."
                                     value={password}
+                                    disabled={isSubmitting}
                                     className={
                                         errors.password || isInvalidCredentials
                                             ? 'input-error'
@@ -178,6 +191,7 @@ function LoginPage() {
                                     <button
                                         type="button"
                                         className="password-toggle"
+                                        disabled={isSubmitting}
                                         onClick={() => setShowPassword(prev => !prev)}
                                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     >
@@ -193,36 +207,30 @@ function LoginPage() {
                             </span>
                         </div>
 
-                        {serverError && (
-                            <p className="login-server-error">
-                                {serverError}
-                            </p>
-                        )}
-
-                        {userEmail && (
-                            <div className="login-confirm-container">
-                                <button
-                                    type="button"
-                                    className="login-confirm-button"
-                                    onClick={navigateConfirmEmail}
-                                >
-                                    Confirm email
-                                </button>
-                            </div>
-                        )}
-
                         <button
                             type="submit"
                             className="login-submit"
+                            disabled={isSubmitting}
                         >
-                            Log in
+                            {isSubmitting ? 'Logging in...' : 'Log in'}
                         </button>
 
-                        {bottomError && (
-                            <p className="login-bottom-error">
-                                {bottomError}
-                            </p>
-                        )}
+                        <p className="login-bottom-error">
+                            {isUnconfirmedEmail ? (
+                                <>
+                                    Please confirm your email first.{' '}
+                                    <button
+                                        type="button"
+                                        className="login-confirm-link"
+                                        onClick={navigateConfirmEmail}
+                                    >
+                                        Confirm email
+                                    </button>
+                                </>
+                            ) : (
+                                bottomError || '\u00A0'
+                            )}
+                        </p>
                     </form>
 
                     <div className="login-links">

@@ -312,6 +312,7 @@
 
 .profile-cancel-button:hover {
     background-color: var(--bg-hover);
+    border: 1.5px solid var(--border-divider);
 }
 
 .profile-save-icon,
@@ -520,7 +521,7 @@
     min-height: 36px;
     padding: 0 15px;
     background-color: var(--bg-surface);
-    border: 1px solid #ffa8bd;
+    border: 1.5px solid var(--border-divider);
     border-radius: 10px;
     color: var(--text-primary);
     font-family: inherit;
@@ -534,6 +535,7 @@
 .profile-view-actions .profile-close-button:hover {
     background-color: var(--bg-hover);
     box-shadow: 0 4px 9px rgba(255, 168, 189, 0.5);
+    border: 1.5px solid var(--border-divider);
 }
 
 .profile-action-icon {

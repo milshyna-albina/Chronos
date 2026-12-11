@@ -64,18 +64,12 @@
     border: 1.5px solid #ffa9ba;
 }
 
-.header-login:hover,
-.header-register:hover {
-    transform: translateY(-2px);
-}
-
 .header-login:hover {
-    background-color: #fff0f2;
+    background-color: var(--bg-hover);
 }
 
 .header-register:hover {
-    background-color: #f78fa5;
-    border-color: #f78fa5;
+    background-color: var(--bg-hover-dark);
 }
 
 @media (max-width: 450px) {

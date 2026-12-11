@@ -226,6 +226,16 @@
 }
 
 .register-submit,
+.login-submit,
+.confirm-email-submit,
+.reset-password-submit {
+    background-color: var(--border-primary, #FFA8BD);
+    border: 1px solid var(--border-primary, #FFA8BD);
+    color: white;
+    box-shadow: 0 2px 6px rgba(150, 98, 94, 0.15);
+}
+
+.register-submit,
 .login-submit {
     align-self: center;
     flex-shrink: 0;
@@ -242,12 +252,12 @@
 
 .register-submit:hover,
 .login-submit:hover,
-.forgot-submit:hover,
 .confirm-email-submit:hover,
-.reset-password-submit:hover {
-    background-color: #F58FA5;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 10px rgba(222, 126, 146, 0.25);
+.reset-password-submit:hover,
+.forgot-submit:hover{
+    background-color: var(--bg-hover-dark, #F58FA5);
+    transform: none;
+    box-shadow: 0 2px 6px rgba(150, 98, 94, 0.15);
 }
 
 .register-submit:active,
@@ -271,7 +281,8 @@
 .register-login-link a,
 .login-links a,
 .forgot-back-button,
-.reset-password-back {
+.reset-password-back,
+.login-confirm-link {
     color: #FFA8BD;
     font-weight: 600;
     text-decoration: underline;
@@ -279,15 +290,28 @@
 }
 
 .register-login-link a,
-.login-links a {
+.login-links a,
+.login-confirm-link {
     text-underline-offset: 2px;
 }
 
 .register-login-link a:hover,
 .login-links a:hover,
 .forgot-back-button:hover,
-.reset-password-back:hover {
+.reset-password-back:hover,
+.login-confirm-link:hover {
     color: #F58FA5;
+}
+
+.login-confirm-link {
+    display: inline;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    cursor: pointer;
 }
 
 .login-links {
@@ -305,34 +329,6 @@
     justify-content: center;
     gap: 6px;
     color: #96625E;
-}
-
-.login-confirm-container {
-    width: 100%;
-    height: 42px;
-    min-height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.login-confirm-button {
-    min-width: 130px;
-    height: 32px;
-    padding: 0 15px;
-    border: 1px solid #FFA8BD;
-    border-radius: 8px;
-    background-color: #fffafa;
-    color: #F394A8;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.login-confirm-button:hover {
-    background-color: #FFF0F2;
-    border-color: #F58FA5;
 }
 
 .forgot-password-buttons {
@@ -533,6 +529,10 @@
     opacity: 1;
 }
 
+.login-form-content h1 {
+    margin-bottom: 22px;
+}
+
 .login-form-content form {
     display: flex;
     flex-direction: column;
@@ -543,43 +543,27 @@
     margin-bottom: 8px;
 }
 
-.login-server-error {
-    min-height: 20px;
-    height: auto;
-    margin: 4px 0 8px;
-    line-height: 1.4;
+.login-submit {
+    margin-top: 12px;
 }
 
 .login-bottom-error {
-    min-height: 20px;
-    height: auto;
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 10px 0 0;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 12px 0 0;
     color: #E74C65;
     font-size: 12px;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.35;
     text-align: center;
-}
-
-.login-confirm-container {
-    min-height: 0;
-    height: auto;
-    margin: 0 0 12px;
-}
-
-.login-confirm-container:empty {
-    display: none;
-}
-
-.login-submit {
-    margin-top: 4px;
-}
-
-.login-form-content h1 {
-    margin-bottom: 22px;
+    overflow: hidden;
 }
 
 .login-links {
@@ -746,7 +730,7 @@
 
     .register-submit,
     .login-submit {
-        margin-top: 8px;
+        margin-top: 10px;
     }
 
     .forgot-password-buttons {
