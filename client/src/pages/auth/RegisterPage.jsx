@@ -250,7 +250,7 @@ function RegisterPage() {
                             className="register-submit"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? 'Registering...' : 'Register'}
+                            Register
                         </button>
 
                         <p className="register-server-error">

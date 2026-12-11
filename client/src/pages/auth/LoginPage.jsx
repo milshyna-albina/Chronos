@@ -212,7 +212,7 @@ function LoginPage() {
                             className="login-submit"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? 'Logging in...' : 'Log in'}
+                            Log in
                         </button>
 
                         <p className="login-bottom-error">
