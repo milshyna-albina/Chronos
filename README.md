@@ -9,6 +9,8 @@ and deadlines. Beyond basic event management, Chronos features automated reminde
 for upcoming activities as well as calendar sharing with flexible access permissions,
 making both personal planning and team coordination seamless.
 
+![Main Page](docs/screenshots/main-page.png)
+
 ## Requirements and Dependencies
 
 To build and run Chronos locally, ensure the following tools are installed on your machine:
@@ -86,3 +88,9 @@ docker compose --profile prod down -v
 ```
 
 ## Screenshots
+![Login Page](docs/screenshots/login.png)
+![Calendar](docs/screenshots/calendar.png)
+![Event Details](docs/screenshots/event-details.png)
+![Search Feature](docs/screenshots/search.png)
+![Year View of Calendar](docs/screenshots/year.png)
+![Edit Profile Page](docs/screenshots/edit-profile.png)
