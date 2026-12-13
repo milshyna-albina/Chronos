@@ -163,6 +163,7 @@
 .week-scroll-area {
     max-height: calc(100vh - 210px);
     overflow-y: auto;
+    width: calc(100% + 10px);
 }
 
 .week-body {

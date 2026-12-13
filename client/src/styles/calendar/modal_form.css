@@ -116,6 +116,7 @@
 .calendar-color-custom {
     position: relative;
     overflow: hidden;
+    scrollbar-gutter: auto;
     background: conic-gradient(from 90deg, #ff758c, #ffce73, #a8e6cf, #88d8f5, #b39ddb, #ff7eb3, #ff758c);
     background-origin: border-box;
 }

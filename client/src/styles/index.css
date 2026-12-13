@@ -18,6 +18,8 @@
 html, body {
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 .calendar-page {
@@ -52,6 +54,7 @@ html, body {
   flex: 1;
   min-width: 0;
   overflow: auto;
+  scrollbar-gutter: auto;
   background-color: var(--bg-surface);
   background-image: url('../assets/background.png');
   background-repeat: repeat;
