@@ -34,6 +34,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
     const [eventName, setEventName] = useState(eventToEdit?.name || '');
     const [eventDescription, setEventDescription] = useState(eventToEdit?.description || '');
     const [eventType, setEventType] = useState(eventToEdit?.type || 'arrangement');
+    const [isAllDay, setIsAllDay] = useState(Boolean(eventToEdit?.isAllDay));
     const [location, setLocation] = useState(eventToEdit?.location || '');
     const [notificationChannel, setNotificationChannel] = useState(eventToEdit?.notificationChannel || 'in-app');
     const [reminderMinutesBefore, setReminderMinutesBefore] = useState(eventToEdit?.reminderMinutesBefore || 15);
@@ -171,8 +172,13 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
             return;
         }
 
-        const startDateTime = parseDateTime(startDateVal, startTime);
-        const endDateTime = parseDateTime(endDateVal, endTime);
+        const startDateTime = parseDateTime(startDateVal, isAllDay ? '00:00' : startTime);
+        const endDateTime = parseDateTime(endDateVal, isAllDay ? '23:59' : endTime);
+
+        if (isAllDay) {
+            startDateTime.setHours(0, 0, 0, 0);
+            endDateTime.setHours(23, 59, 59, 999);
+        }
 
         if (startDateTime >= endDateTime) {
             setTimeError('End time cannot be earlier than start time');
@@ -210,6 +216,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
             name: eventName.trim(),
             description: eventDescription.trim(),
             type: eventType,
+            isAllDay,
             startDate: startDateTime.toISOString(),
             endDate: endDateTime.toISOString(),
             location: location.trim(),
@@ -268,6 +275,64 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                     />
                     <span className="event-field-error">{nameError}</span>
                 </div>
+
+                <div className="event-datetime-grid">
+                    <div className="event-form-field">
+                        <label className="event-form-label">Start:</label>
+                        <div className={`event-datetime-box ${timeError ? 'event-datetime-box-error' : ''}`}>
+                            <input type="date" className="event-datetime-input" value={startDateVal}
+                                   onChange={(e) => {
+                                       setStartDateVal(e.target.value);
+                                       if (timeError) setTimeError('');
+                                       if (error) setError('');
+                                   }}
+                            />
+                            {!isAllDay && (
+                                <input type="time" className="event-datetime-input" value={startTime}
+                                       onChange={(e) => {
+                                           setStartTime(e.target.value);
+                                           if (timeError) setTimeError('');
+                                           if (error) setError('');
+                                       }}
+                                />
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="event-form-field">
+                        <label className="event-form-label">End:</label>
+                        <div className={`event-datetime-box ${timeError ? 'event-datetime-box-error' : ''}`}>
+                            <input type="date" className="event-datetime-input" value={endDateVal}
+                                   onChange={(e) => {
+                                       setEndDateVal(e.target.value);
+                                       if (timeError) setTimeError('');
+                                       if (error) setError('');
+                                   }}
+                            />
+                            {!isAllDay && (
+                                <input type="time" className="event-datetime-input" value={endTime}
+                                       onChange={(e) => {
+                                           setEndTime(e.target.value);
+                                           if (timeError) setTimeError('');
+                                           if (error) setError('');
+                                       }}
+                                />
+                            )}
+                        </div>
+                    </div>
+                </div>
+                <span className="event-field-error event-datetime-error">{timeError}</span>
+
+                <label className="event-allday-row">
+                    <input type="checkbox" className="event-allday-checkbox" checked={isAllDay}
+                           onChange={(e) => {
+                               setIsAllDay(e.target.checked);
+                               if (timeError) setTimeError('');
+                               if (error) setError('');
+                           }}
+                    />
+                    <span className="event-form-label">All day</span>
+                </label>
 
                 <div className="event-form-field">
                     <label className="event-form-label">Description:</label>
@@ -329,49 +394,6 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                         onChange={(newColor) => setEventColor(newColor)}
                     />
                 </div>
-
-                <div className="event-datetime-grid">
-                    <div className="event-form-field">
-                        <label className="event-form-label">Start:</label>
-                        <div className={`event-datetime-box ${timeError ? 'event-datetime-box-error' : ''}`}>
-                            <input type="date" className="event-datetime-input" value={startDateVal}
-                                   onChange={(e) => {
-                                       setStartDateVal(e.target.value);
-                                       if (timeError) setTimeError('');
-                                       if (error) setError('');
-                                   }}
-                            />
-                            <input type="time" className="event-datetime-input" value={startTime}
-                                   onChange={(e) => {
-                                       setStartTime(e.target.value);
-                                       if (timeError) setTimeError('');
-                                       if (error) setError('');
-                                   }}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="event-form-field">
-                        <label className="event-form-label">End:</label>
-                        <div className={`event-datetime-box ${timeError ? 'event-datetime-box-error' : ''}`}>
-                            <input type="date" className="event-datetime-input" value={endDateVal}
-                                   onChange={(e) => {
-                                       setEndDateVal(e.target.value);
-                                       if (timeError) setTimeError('');
-                                       if (error) setError('');
-                                   }}
-                            />
-                            <input type="time" className="event-datetime-input" value={endTime}
-                                   onChange={(e) => {
-                                       setEndTime(e.target.value);
-                                       if (timeError) setTimeError('');
-                                       if (error) setError('');
-                                   }}
-                            />
-                        </div>
-                    </div>
-                </div>
-                <span className="event-field-error event-datetime-error">{timeError}</span>
 
                 <div className="event-inline-row">
                     <label className="event-form-label">Calendar:</label>

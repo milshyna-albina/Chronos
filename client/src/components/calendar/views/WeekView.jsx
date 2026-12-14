@@ -69,7 +69,7 @@ function WeekView({ currentWeekDays, dayNames, getEventsForDay, onDayClick, onEv
     };
 
     const isAllDayOrMultiDay = (event) => {
-        if (event.isHoliday || event.allDay) return true;
+        if (event.isHoliday || event.isAllDay) return true;
 
         const start = new Date(event.startDate);
         const end = new Date(event.endDate);

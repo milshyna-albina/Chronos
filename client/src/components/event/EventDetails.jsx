@@ -4,7 +4,7 @@ import { useAuthContext } from '../../context/AuthContext.js';
 import ShareForm from '../ShareForm.jsx';
 import {removeEventMember, updateEventMemberRole} from '../../services/eventService.js';
 import { getAvatarUrl } from '../../utils/avatar.js';
-import { NOTIFICATION_LABELS, formatDateTime, formatRecurrenceText } from '../../utils/event.js';
+import { NOTIFICATION_LABELS, formatDateTime, formatRecurrenceText, formatDate } from '../../utils/event.js';
 import '../../styles/event/event_details.css';
 
 function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
@@ -23,6 +23,10 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
     const canEdit = event.isEditable;
     const canDelete = event.isDeletable;
     const canShare = event.isShareable;
+    const isAllDay = Boolean(event.isAllDay || event.isHoliday);
+    const startDateFormatted = formatDate(event.startDate);
+    const endDateFormatted = formatDate(event.endDate);
+    const isSingleDayAllDay = isAllDay && startDateFormatted === endDateFormatted;
 
     const handleOpenProfile = (targetId) => {
         if (!targetId) return;
@@ -115,8 +119,21 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
                                 <div className="event-details-meta-row">
                                     <span className="event-details-meta-icon event-details-time-icon" />
                                     <div className="event-details-time-values">
-                                        <span className="event-details-value">{formatDateTime(event.startDate)}</span>
-                                        <span className="event-details-value">{formatDateTime(event.endDate)}</span>
+                                        {isAllDay ? (
+                                            isSingleDayAllDay ? (
+                                                <span className="event-details-value">{startDateFormatted} (All day)</span>
+                                            ) : (
+                                                <>
+                                                    <span className="event-details-value">{startDateFormatted}</span>
+                                                    <span className="event-details-value">{endDateFormatted}</span>
+                                                </>
+                                            )
+                                        ) : (
+                                            <>
+                                                <span className="event-details-value">{formatDateTime(event.startDate)}</span>
+                                                <span className="event-details-value">{formatDateTime(event.endDate)}</span>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
 

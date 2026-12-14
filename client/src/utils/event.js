@@ -42,6 +42,16 @@ export const formatDateTime = (dateStr) => {
     })
 }
 
+export const formatDate = (dateStr) => {
+    return new Date(dateStr).toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+    });
+};
+
+
 export const getRepeatSummaryLabel = (frequency, interval) => {
     const count = Math.max(1, parseInt(interval, 10) || 1);
     const unitMap = {
