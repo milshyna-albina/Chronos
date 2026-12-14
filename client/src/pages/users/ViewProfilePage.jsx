@@ -9,7 +9,7 @@ import '../../styles/profile/profile.css';
 
 function ViewProfilePage() {
     const { id } = useParams();
-    const { user, logout } = useAuthContext();
+    const { user, logout, loading } = useAuthContext();
     const navigate = useNavigate();
 
     const targetId = id || user?.id;
@@ -17,6 +17,12 @@ function ViewProfilePage() {
 
     const [profile, setProfile] = useState(null);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (!loading && !user) {
+            navigate('/', { replace: true });
+        }
+    }, [user, loading, navigate]);
 
     useEffect(() => {
         if (!targetId) return;
@@ -36,6 +42,10 @@ function ViewProfilePage() {
     const countryName = COUNTRIES.find(
         country => country.code === profile?.country
     );
+
+    if (loading || !user) {
+        return null;
+    }
 
     return (
         <div className="profile-page">

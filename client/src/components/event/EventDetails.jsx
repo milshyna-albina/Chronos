@@ -115,6 +115,13 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
                                 <span className="event-details-type-badge">{event.type}</span>
                             </div>
 
+                            {event.location && (
+                                <div className="event-details-item">
+                                    <span className="event-details-label">Location</span>
+                                    <span className="event-details-value">{event.location}</span>
+                                </div>
+                            )}
+
                             <div className="event-details-meta-list">
                                 <div className="event-details-meta-row">
                                     <span className="event-details-meta-icon event-details-time-icon" />
@@ -153,13 +160,6 @@ function EventDetails({ event, onClose, onEdit, onDelete, onUpdate }) {
                                     </span>
                                 </div>
                             </div>
-
-                            {event.location && (
-                                <div className="event-details-item">
-                                    <span className="event-details-label">Location</span>
-                                    <span className="event-details-value">{event.location}</span>
-                                </div>
-                            )}
 
                             {event.tags && event.tags.length > 0 && (
                                 <div className="event-details-item">

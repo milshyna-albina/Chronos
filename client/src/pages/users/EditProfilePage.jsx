@@ -10,9 +10,15 @@ import '../../styles/profile/profile.css';
 import '../../styles/profile/delete_modal.css';
 
 function EditProfilePage() {
-    const { user, login, logout } = useAuthContext();
+    const { user, login, logout, loading } = useAuthContext();
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
+
+    useEffect(() => {
+        if (!loading && !user) {
+            navigate('/', { replace: true });
+        }
+    }, [user, loading, navigate]);
 
     const [userLogin, setUserLogin] = useState(user?.login || '');
     const [email, setEmail] = useState(user?.email || '');
@@ -228,6 +234,10 @@ function EditProfilePage() {
             general: ''
         }));
     };
+
+    if (loading || !user) {
+        return null;
+    }
 
     return (
         <div className="profile-page">

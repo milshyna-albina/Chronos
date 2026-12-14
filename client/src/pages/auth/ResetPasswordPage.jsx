@@ -15,19 +15,27 @@ function ResetPasswordPage() {
     const [passwordConfirmation, setPasswordConfirmation] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
-    const [error, setError] = useState('');
+    const [passwordError, setPasswordError] = useState('');
+    const [confirmError, setConfirmError] = useState('');
+    const [serverError, setServerError] = useState('');
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError('');
+        setPasswordError('');
+        setConfirmError('');
+        setServerError('');
         if (!token) {
-            setError('Invalid or missing token.');
+            setServerError('Invalid or missing token.');
             return;
         }
         const validationError = validatePassword(password, passwordConfirmation);
         if (validationError) {
-            setError(validationError);
+            if (validationError.toLowerCase().includes('match') || validationError.toLowerCase().includes('confirm')) {
+                setConfirmError(validationError);
+            } else {
+                setPasswordError(validationError);
+            }
             return;
         }
         try {
@@ -35,10 +43,10 @@ function ResetPasswordPage() {
             if (result.message) {
                 navigate('/login');
             } else {
-                setError('Failed to reset password.');
+                setServerError('Failed to reset password.');
             }
-        } catch (error) {
-            setError(error.response?.data?.message || 'Server error');
+        } catch (err) {
+            setServerError(err.response?.data?.message || 'Server error');
         }
     };
 
@@ -75,13 +83,14 @@ function ResetPasswordPage() {
                                     onChange={(e) => {
                                         const value = e.target.value;
                                         setPassword(value);
-                                        setError('');
+                                        setPasswordError('');
+                                        setServerError('');
 
                                         if (!value) {
                                             setShowPassword(false);
                                         }
                                     }}
-                                    className={error ? 'input-error' : ''}
+                                    className={passwordError ? 'input-error' : ''}
                                 />
 
                                 {password.length > 0 && (
@@ -98,6 +107,9 @@ function ResetPasswordPage() {
                                     </button>
                                 )}
                             </div>
+                            <span className="field-error">
+                                {passwordError || '\u00A0'}
+                            </span>
                         </div>
                         <div className="reset-password-input-group">
                             <label htmlFor="passwordConfirmation">
@@ -113,13 +125,14 @@ function ResetPasswordPage() {
                                     onChange={(e) => {
                                         const value = e.target.value;
                                         setPasswordConfirmation(value);
-                                        setError('');
+                                        setConfirmError('');
+                                        setServerError('');
 
                                         if (!value) {
                                             setShowPasswordConfirmation(false);
                                         }
                                     }}
-                                    className={error ? 'input-error' : ''}
+                                    className={confirmError ? 'input-error' : ''}
                                 />
 
                                 {passwordConfirmation.length > 0 && (
@@ -138,23 +151,22 @@ function ResetPasswordPage() {
                                     </button>
                                 )}
                             </div>
+                            <span className="field-error">
+                                {confirmError || '\u00A0'}
+                            </span>
                         </div>
-                        <p className="reset-password-error">
-                            {error || '\u00A0'}
-                        </p>
                         <div className="reset-password-buttons">
-                            <Link
-                                to="/login"
-                                className="reset-password-back"
-                            >
+                            <Link to="/login" className="reset-password-back">
                                 Back to login
                             </Link>
-                            <button
-                                type="submit"
-                                className="reset-password-submit"
-                            >
-                                Save
-                            </button>
+                            <div className="reset-password-submit-wrap">
+                                <button type="submit" className="reset-password-submit">
+                                    Save
+                                </button>
+                                <p className="reset-password-error">
+                                    {serverError || '\u00A0'}
+                                </p>
+                            </div>
                         </div>
                     </form>
                 </div>
