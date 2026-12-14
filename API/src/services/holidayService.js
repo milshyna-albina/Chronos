@@ -1,3 +1,7 @@
+const holidaysCache = new Map();
+const inFlightRequests = new Map();
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
 function parseDayRange(date) {
   const [year, month, day] = date.split('-').map(Number);
   const startDate = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
@@ -31,16 +35,43 @@ function mapHolidayToEvent(holiday) {
 }
 
 const fetchYearHolidays = async (year, country) => {
-  const url = `${process.env.HOLIDAY_API_URL}?country=${country}&year=${year}`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Holiday API Error: ${res.status}`);
-  }
-  const { data } = await res.json();
+  const cacheKey = `${country}_${year}`;
+  const now = Date.now();
 
-  return Array.isArray(data) && data.length > 0
-    ? data.map(holiday => mapHolidayToEvent(holiday))
-    : [];
+  const cached = holidaysCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.data;
+  }
+  if (inFlightRequests.has(cacheKey)) {
+    return inFlightRequests.get(cacheKey);
+  }
+
+  const requestPromise = (async () => {
+    try {
+      const url = `${process.env.HOLIDAY_API_URL}?country=${country}&year=${year}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Holiday API Error: ${res.status}`);
+      }
+      const { data } = await res.json();
+
+      const mappedEvents = Array.isArray(data) && data.length > 0
+        ? data.map(holiday => mapHolidayToEvent(holiday))
+        : [];
+
+      holidaysCache.set(cacheKey, {
+        data: mappedEvents,
+        expiresAt: Date.now() + CACHE_TTL_MS
+      });
+
+      return mappedEvents;
+    } finally {
+      inFlightRequests.delete(cacheKey);
+    }
+  })();
+  inFlightRequests.set(cacheKey, requestPromise);
+
+  return requestPromise
 };
 
 module.exports = { fetchYearHolidays };

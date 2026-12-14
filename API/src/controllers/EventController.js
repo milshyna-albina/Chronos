@@ -5,8 +5,9 @@ const User = require('../models/User');
 const agenda = require('../services/agendaService');
 const { updateEventFields, scheduleEventReminder } = require('../services/eventService');
 const { searchUserEvents } = require('../services/eventSearchService');
+const { fetchYearHolidays } = require('../services/holidayService');
 const { sendInviteToEventEmail } = require('../utils/mail');
-const { isRoleValid, isActionValid } = require('../utils/validator');
+const { isRoleValid, isActionValid, isValidYear, isCountryCodeValid } = require('../utils/validator');
 const { canUserManageEvent, canUserDeleteEvent } = require('../utils/permissions');
 
 class EventController {
@@ -804,20 +805,40 @@ class EventController {
 
   async searchEvents(req, res) {
     try {
-      const { q, limit } = req.query;
+      const { q, limit, year, country } = req.query;
 
-      if (!q) {
+      if (!q || !q.trim()) {
         return res.status(200).json({
           query: '',
           events: []
         });
       }
       const parsedLimit = Number.parseInt(limit, 10);
-      const events = await searchUserEvents(
-        req.user.id,
-        q,
-        (Number.isInteger(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 30) : 10)
-      );
+      const safeLimit = Number.isInteger(parsedLimit) && parsedLimit > 0
+        ? Math.min(parsedLimit, 30)
+        : 10;
+      const targetYear = year && isValidYear(year)
+        ? Number(String(year).trim())
+        : new Date().getFullYear();
+      const rawCountry = country ? String(country).trim().toUpperCase() : (req.user?.country || 'UA');
+      const targetCountry = isCountryCodeValid(rawCountry) ? rawCountry : 'UA';
+
+      const [dbEvents, holidayEvents] = await Promise.all([
+        searchUserEvents(req.user.id, q, safeLimit),
+        fetchYearHolidays(targetYear, targetCountry).catch((error) => {
+          console.error('[EventController.searchEvents -> fetchYearHolidays]:', error.message);
+          return [];
+        })
+      ]);
+
+      const normalizedQuery = q.trim().toLowerCase();
+      const matchedHolidays = holidayEvents.filter((event) => {
+        const title = (event.name || '').toLowerCase();
+        const description = (event.description || '').toLowerCase();
+        return title.includes(normalizedQuery) || description.includes(normalizedQuery);
+      });
+
+      const events = [...dbEvents, ...matchedHolidays].slice(0, safeLimit);
 
       res.status(200).json({
         query: q,
