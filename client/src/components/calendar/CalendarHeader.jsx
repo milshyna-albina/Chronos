@@ -23,7 +23,7 @@ function CalendarHeader({ user, year, country, title, viewMode, onPrev, onNext, 
     return (
         <header className={`calendar-header${isSearchOpen ? ' search-active' : ''}`}>
             <div className="calendar-header-left">
-                <button type="button" className="calendar-header-menu" onClick={onToggleSidebar} />
+                <button type="button" className="calendar-header-menu" aria-label="Toggle sidebar" onClick={onToggleSidebar} />
                 <span className="calendar-header-logo"></span>
                 <span className="calendar-header-brand"></span>
             </div>
@@ -40,8 +40,8 @@ function CalendarHeader({ user, year, country, title, viewMode, onPrev, onNext, 
                 <div className="calendar-header-nav">
                     <button type="button" className="calendar-today-btn" onClick={onToday}>Today</button>
                     <div className="calendar-nav-arrows">
-                        <button type="button" className="calendar-nav-arrow" onClick={onPrev}>&lt;</button>
-                        <button type="button" className="calendar-nav-arrow" onClick={onNext}>&gt;</button>
+                        <button type="button" className="calendar-nav-arrow" aria-label="Previous period" onClick={onPrev}>&lt;</button>
+                        <button type="button" className="calendar-nav-arrow" aria-label="Next period" onClick={onNext}>&gt;</button>
                     </div>
                     <h2 className="calendar-header-title">{title}</h2>
                 </div>
@@ -59,7 +59,7 @@ function CalendarHeader({ user, year, country, title, viewMode, onPrev, onNext, 
                             <span className="event-search-icon"></span>
                         </button>
 
-                        <select className="calendar-view-select" value={viewMode} onChange={(e) => onViewModeChange(e.target.value)}>
+                        <select className="calendar-view-select" aria-label="Calendar view" value={viewMode} onChange={(e) => onViewModeChange(e.target.value)}>
                             <option value="week">Week</option>
                             <option value="month">Month</option>
                             <option value="year">Year</option>

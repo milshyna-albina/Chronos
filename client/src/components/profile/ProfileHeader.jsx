@@ -31,7 +31,7 @@ function ProfileHeader({ user, onLogout }) {
 
     return (
         <header className="profile-header">
-            <Link to="/calendar" className="profile-header-left">
+            <Link to="/calendar" className="profile-header-left" aria-label="Chronos">
                 <span className="profile-header-logo"></span>
                 <span className="profile-header-brand"></span>
             </Link>

@@ -265,7 +265,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
             <div className="event-form-body">
                 <div className="event-form-field">
                     <label className="event-form-label">Title:</label>
-                    <input type="text" maxLength={200} placeholder="enter event name..." value={eventName}
+                    <input type="text" maxLength={200} placeholder="enter event name..." aria-label="Title" value={eventName}
                            className={`event-form-input ${nameError ? 'event-form-input-error' : ''}`}
                            onChange={(e) => {
                                setEventName(e.target.value);
@@ -280,7 +280,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                     <div className="event-form-field">
                         <label className="event-form-label">Start:</label>
                         <div className={`event-datetime-box ${timeError ? 'event-datetime-box-error' : ''}`}>
-                            <input type="date" className="event-datetime-input" value={startDateVal}
+                            <input type="date" className="event-datetime-input" aria-label="Start date" value={startDateVal}
                                    onChange={(e) => {
                                        setStartDateVal(e.target.value);
                                        if (timeError) setTimeError('');
@@ -288,7 +288,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                                    }}
                             />
                             {!isAllDay && (
-                                <input type="time" className="event-datetime-input" value={startTime}
+                                <input type="time" className="event-datetime-input" aria-label="Start time" value={startTime}
                                        onChange={(e) => {
                                            setStartTime(e.target.value);
                                            if (timeError) setTimeError('');
@@ -302,7 +302,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                     <div className="event-form-field">
                         <label className="event-form-label">End:</label>
                         <div className={`event-datetime-box ${timeError ? 'event-datetime-box-error' : ''}`}>
-                            <input type="date" className="event-datetime-input" value={endDateVal}
+                            <input type="date" className="event-datetime-input" aria-label="End date" value={endDateVal}
                                    onChange={(e) => {
                                        setEndDateVal(e.target.value);
                                        if (timeError) setTimeError('');
@@ -310,7 +310,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                                    }}
                             />
                             {!isAllDay && (
-                                <input type="time" className="event-datetime-input" value={endTime}
+                                <input type="time" className="event-datetime-input" aria-label="End time" value={endTime}
                                        onChange={(e) => {
                                            setEndTime(e.target.value);
                                            if (timeError) setTimeError('');
@@ -336,14 +336,14 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
 
                 <div className="event-form-field">
                     <label className="event-form-label">Description:</label>
-                    <textarea className="event-form-textarea" placeholder="enter description..."
+                    <textarea className="event-form-textarea" placeholder="enter description..." aria-label="Description"
                               value={eventDescription} onChange={(e) => setEventDescription(e.target.value)}/>
                 </div>
 
                 <div className="event-inline-row">
                     <label className="event-form-label">Type:</label>
                     <div className="event-inline-controls">
-                        <select className="event-pink-select" value={eventType} onChange={handleTypeChange}>
+                        <select className="event-pink-select" aria-label="Event type" value={eventType} onChange={handleTypeChange}>
                             <option value="arrangement">Arrangement</option>
                             <option value="reminder">Reminder</option>
                             <option value="task">Task</option>
@@ -354,7 +354,8 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                 {eventType === 'arrangement' && (
                     <div className="event-form-field">
                         <label className="event-form-label">Location:</label>
-                        <input type="text" className="event-form-input" placeholder="enter location..." value={location} onChange={(e) => setLocation(e.target.value)}/>
+                        <input type="text" className="event-form-input" placeholder="enter location..."
+                               aria-label="Location" value={location} onChange={(e) => setLocation(e.target.value)}/>
                     </div>
                 )}
 
@@ -398,7 +399,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                 <div className="event-inline-row">
                     <label className="event-form-label">Calendar:</label>
                     <div className="event-inline-controls">
-                        <select className="event-cream-select" value={selectedCalendarId} onChange={handleCalendarChange} disabled={Boolean(eventToEdit)}>
+                        <select className="event-cream-select" aria-label="Calendar" value={selectedCalendarId} onChange={handleCalendarChange} disabled={Boolean(eventToEdit)}>
                             {eventToEdit && !isCurrentCalendarInList && (
                                 <option value={eventToEdit.calendarId}>{eventToEdit.calendarName}</option>
                             )}
@@ -415,7 +416,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                 <div className="event-inline-row">
                     <label className="event-form-label">Notification:</label>
                     <div className="event-inline-controls">
-                        <select className="event-cream-select" value={notificationChannel} onChange={(e) => setNotificationChannel(e.target.value)}>
+                        <select className="event-cream-select" aria-label="Notification method" value={notificationChannel} onChange={(e) => setNotificationChannel(e.target.value)}>
                             <option value="none">None</option>
                             <option value="email">Email</option>
                             <option value="in-app">In-App</option>
@@ -425,7 +426,8 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                         {notificationChannel !== 'none' && eventType !== 'reminder' && (
                             <div className="event-reminder-inline">
                                 <span>before</span>
-                                <input type="number" min="1" className="event-minutes-input" value={reminderMinutesBefore} onChange={(e) => setReminderMinutesBefore(e.target.value)}/>
+                                <input type="number" min="1" className="event-minutes-input" aria-label="Reminder minutes before event"
+                                       value={reminderMinutesBefore} onChange={(e) => setReminderMinutesBefore(e.target.value)}/>
                                 <span>min</span>
                             </div>
                         )}
@@ -436,7 +438,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
                     <div className="event-inline-row">
                         <label className="event-form-label">Repeat:</label>
                         <div className="event-inline-controls">
-                            <select className="event-pink-select" value={frequency} onChange={handleRepeatSelectChange}>
+                            <select className="event-pink-select" aria-label="Repeat frequency" value={frequency} onChange={handleRepeatSelectChange}>
                                 <option value="none">Don&apos;t repeat</option>
                                 <option value="daily">Daily</option>
                                 <option value="weekly">Weekly</option>
@@ -495,7 +497,7 @@ function EventForm({ selectedDate, hasSelectedTime = false, eventToEdit, calenda
     return (
         <div>
             {isPage ? (
-                formContent
+                <main>{formContent}</main>
             ) : (
                 <div className="event-modal-overlay" onClick={onCancel}>
                     {formContent}
