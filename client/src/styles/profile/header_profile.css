@@ -97,6 +97,7 @@
     border: 1px solid var(--border-primary);
     border-radius: 0 0 15px 15px;
     overflow: hidden;
+    scrollbar-gutter: auto;
 }
 
 .profile-user-menu-item {

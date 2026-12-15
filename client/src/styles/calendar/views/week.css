@@ -153,6 +153,7 @@
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
     cursor: pointer;
     pointer-events: auto;
@@ -268,6 +269,7 @@
     line-height: 16px;
     text-align: left;
     overflow: hidden;
+    scrollbar-gutter: auto;
     cursor: pointer;
     box-shadow: 0 2px 5px rgba(150, 98, 94, 0.2);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -292,6 +294,7 @@
 .week-event-time {
     white-space: nowrap;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
 }
 
@@ -311,6 +314,7 @@
 .week-event-title-text {
     min-width: 0;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
     white-space: nowrap;
 }

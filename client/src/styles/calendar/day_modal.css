@@ -74,6 +74,7 @@
     flex-direction: column;
     gap: 5px;
     overflow-y: auto;
+    scrollbar-gutter: auto;
 }
 
 .day-events-modal-item {
@@ -96,6 +97,7 @@
 .day-events-modal-item-name {
     min-width: 0;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
     white-space: nowrap;
 }

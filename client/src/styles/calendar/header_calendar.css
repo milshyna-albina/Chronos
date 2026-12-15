@@ -297,6 +297,7 @@
     color: var(--text-primary);
     max-width: 100%;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -306,6 +307,7 @@
     color: var(--text-secondary);
     max-width: 100%;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -327,6 +329,7 @@
     border: 1px solid var(--border-primary);
     border-radius: 0 0 15px 15px;
     overflow: hidden;
+    scrollbar-gutter: auto;
 }
 
 .calendar-user-menu-item {
@@ -396,6 +399,7 @@
     font-weight: 600;
     color: var(--text-primary);
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -404,6 +408,7 @@
     color: var(--text-secondary);
     margin-top: 2px;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
     white-space: nowrap;
 }

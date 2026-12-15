@@ -123,6 +123,7 @@
     z-index: 30;
     max-height: 150px;
     overflow-y: auto;
+    scrollbar-gutter: auto;
     background-color: var(--bg-weekday);
     border: 2px solid var(--border-primary);
     border-radius: 10px;
@@ -290,6 +291,7 @@
     flex: 1;
     max-height: 145px;
     overflow-y: auto;
+    scrollbar-gutter: auto;
     padding: 10px 5px 10px 15px;
     background-color: var(--bg-weekday);
     border-radius: 10px;
@@ -331,6 +333,7 @@
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
 }
 
@@ -339,6 +342,7 @@
     color: var(--text-secondary);
     white-space: nowrap;
     overflow: hidden;
+    scrollbar-gutter: auto;
     text-overflow: ellipsis;
 }
 
