@@ -3,7 +3,7 @@ import { getAvatarUrl } from '../../utils/avatar.js';
 import EventSearch from '../event/EventSearch.jsx';
 import '../../styles/calendar/header_calendar.css';
 
-function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onViewModeChange, onSelectEvent, onViewProfile, onLogout, onToggleSidebar }) {
+function CalendarHeader({ user, year, country, title, viewMode, onPrev, onNext, onToday, onViewModeChange, onSelectEvent, onViewProfile, onLogout, onToggleSidebar }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const userMenuRef = useRef(null);
@@ -33,6 +33,8 @@ function CalendarHeader({ user, title, viewMode, onPrev, onNext, onToday, onView
                     isActive={isSearchOpen}
                     onClose={() => setIsSearchOpen(false)}
                     onSelectEvent={onSelectEvent}
+                    year={year}
+                    country={country}
                 />
             ) : (
                 <div className="calendar-header-nav">

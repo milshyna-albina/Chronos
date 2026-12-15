@@ -10,7 +10,7 @@ import EventDetails from '../event/EventDetails.jsx';
 import CalendarView from './CalendarView.jsx';
 import TagForm from '../tag/TagForm.jsx';
 import {monthNames, dayNames, getWeekNumber, getFetchDates, generateMonthGrid, generateWeekGrid} from '../../utils/calendar.js';
-import {CALENDAR_COLOR} from "../../utils/colors.js";
+import {CALENDAR_COLOR, HOLIDAY_COLOR} from "../../utils/colors.js";
 import { getHolidays } from '../../services/holidayService.js';
 import { getTags, createTag, updateTag, deleteTag } from '../../services/tagService.js';
 import '../../styles/calendar/sidebar.css';
@@ -123,6 +123,38 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         if (!searchedEvent?.data || handledSearchedEventRef.current === searchedEvent) return;
         handledSearchedEventRef.current = searchedEvent;
         const foundEvent = searchedEvent.data;
+
+        if (foundEvent.isHoliday) {
+            const d = new Date(foundEvent.startDate);
+            const localStart = new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0);
+            const localEnd = new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59, 59, 999);
+
+            const preparedHoliday = {
+                ...foundEvent,
+                startDate: localStart,
+                endDate: localEnd,
+                isAllDay: true,
+                calendarId: 'holidays',
+                calendarName: 'Holidays',
+                displayColor: foundEvent.color || HOLIDAY_COLOR,
+                isEditable: false,
+                isDeletable: false,
+                isShareable: false,
+                isHoliday: true
+            };
+
+            Promise.resolve().then(() => {
+                setCurrentDate(localStart);
+                setMiniCalDate(localStart);
+                setSelectedDate(null);
+                setHasSelectedTime(false);
+                setEditingEvent(null);
+                setIsCreateEventPageOpen(false);
+                setViewingEvent(preparedHoliday);
+            });
+            return;
+        }
+
         const permissions = getEventPermissions(foundEvent, calendars, user);
         const prepared = prepareEvent(
             foundEvent,
@@ -414,6 +446,8 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
             <div className="event-page-shell">
                 <CalendarHeader
                     user={user}
+                    year={getYear}
+                    country={user?.country}
                     title={viewMode === 'year' ? getYear : `${monthNames[getMonth]} ${getYear}`}
                     viewMode={viewMode}
                     onPrev={handlePrev}
@@ -448,6 +482,8 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
         <div className="calendar-shell">
             <CalendarHeader
                 user={user}
+                year={getYear}
+                country={user?.country}
                 title={viewMode === 'year' ? getYear : `${monthNames[getMonth]} ${getYear}`}
                 viewMode={viewMode}
                 onPrev={handlePrev}

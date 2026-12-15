@@ -10,20 +10,28 @@ import '../../styles/calendar/sidebar.css';
 import '../../styles/event/event_form.css';
 
 function CreateEventPage() {
-    const { user, logout } = useAuthContext();
+    const { user, loading, logout } = useAuthContext();
     const navigate = useNavigate();
     const [calendars, setCalendars] = useState({ owned: [], shared: [], invitedEvents: [] });
-    const [loading, setLoading] = useState(true);
+    const [isCalendarsLoading, setIsCalendarsLoading] = useState(true);
 
     useEffect(() => {
+        if (!loading && !user) {
+            navigate('/', { replace: true });
+        }
+    }, [user, loading, navigate]);
+
+    useEffect(() => {
+        if (loading || !user) return;
+
         const { startDateStr, endDateStr } = getFetchDates('month', new Date());
         getCalendarsWithEvents(startDateStr, endDateStr)
             .then(data => setCalendars(data))
             .catch(console.error)
-            .finally(() => setLoading(false));
-    }, []);
+            .finally(() => setIsCalendarsLoading(false));
+    }, [loading, user]);
 
-    if (loading) return null;
+    if (loading || !user || isCalendarsLoading) return null;
 
     return (
         <div className="calendar-page event-page-shell">

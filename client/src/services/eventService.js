@@ -50,7 +50,10 @@ export const joinEventViaLink = async (token) => {
     return response.data;
 };
 
-export const searchEvents = async (query, limit = 30) => {
-    const response = await api.get('/events/search', { params: { q: query, limit } });
+export const searchEvents = async (query, limit = 30, { year, country } = {}) => {
+    const params = { q: query, limit };
+    if (year) params.year = year;
+    if (country) params.country = country;
+    const response = await api.get('/events/search', { params });
     return response.data;
 };

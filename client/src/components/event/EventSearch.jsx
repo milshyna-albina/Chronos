@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { searchEvents } from '../../services/eventService.js';
 
-function EventSearch({ isActive, onClose, onSelectEvent }) {
+function EventSearch({ isActive, onClose, onSelectEvent, year, country }) {
     const [query, setQuery] = useState('');
     const [results, setResults] = useState([]);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -24,7 +24,7 @@ function EventSearch({ isActive, onClose, onSelectEvent }) {
         const searchTimeout = setTimeout(async () => {
             setError('');
             try {
-                const data = await searchEvents(trimmed, 30);
+                const data = await searchEvents(trimmed, 30, { year, country });
                 setResults(data.events || []);
                 setIsDropdownOpen(true);
             } catch (err) {
