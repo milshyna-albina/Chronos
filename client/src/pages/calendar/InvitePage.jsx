@@ -7,7 +7,7 @@ import ProfileHeader from '../../components/profile/ProfileHeader.jsx';
 import '../../styles/calendar/join_calendar.css';
 
 function InvitePage({ type }) {
-    const { user, logout } = useAuthContext();
+    const { user, loading, logout } = useAuthContext();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const targetId = searchParams.get('id');
@@ -40,19 +40,28 @@ function InvitePage({ type }) {
                 if (foundInvite) {
                     setInvite(foundInvite);
                 } else {
-                    navigate('/calendar');
+                    navigate('/calendar', { replace: true });
                 }
             })
             .catch(() => setError('Failed to load invites'));
     }, [user, navigate, targetId, type]);
 
     useEffect(() => {
-        if (user && targetId) {
-            fetchInvite();
-        } else if (user && !targetId) {
-            navigate('/calendar');
+        if (loading) return;
+
+        if (!user) {
+            navigate('/login', { replace: true });
+            return;
         }
-    }, [fetchInvite, user, targetId, navigate]);
+
+        if (targetId) {
+            fetchInvite();
+        } else {
+            navigate('/calendar', { replace: true });
+        }
+    }, [fetchInvite, user, loading, targetId, navigate]);
+
+    if (loading || !user) return null;
 
     const handleResponse = async (action) => {
         setError('');
