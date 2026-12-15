@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {createCalendar, deleteCalendar, toggleCalendarVisibility, removeSharedMember, updateCalendar, updateSharedMemberRole} from '../../services/calendarService.js';
 import CalendarForm from './CalendarForm.jsx';
@@ -110,6 +110,20 @@ function CalendarList({ calendars, user, onUpdate, showHolidays, onToggleHoliday
         const memberObj = member.user;
         return memberObj?.login || memberObj?.email || memberObj?.id || memberObj;
     };
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(max-width: 710px)');
+        const handleChange = (e) => {
+            if (e.matches) {
+                setShowCreateForm(false);
+                setViewingCalendar(null);
+                setEditingCalendar(null);
+                setShareCalendarObj(null);
+            }
+        };
+        mediaQuery.addEventListener('change', handleChange);
+        return () => mediaQuery.removeEventListener('change', handleChange);
+    }, []);
 
     return (
         <div>

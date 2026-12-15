@@ -91,6 +91,7 @@ docker compose --profile prod down -v
 ![Login Page](docs/screenshots/login.png)
 ![Calendar](docs/screenshots/calendar.png)
 ![Event Details](docs/screenshots/event-details.png)
-![Search Feature](docs/screenshots/search.png)
+![Week View of Calendar](docs/screenshots/week.png)
 ![Year View of Calendar](docs/screenshots/year.png)
+![Search Feature](docs/screenshots/search.png)
 ![Edit Profile Page](docs/screenshots/edit-profile.png)

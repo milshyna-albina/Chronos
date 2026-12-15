@@ -200,7 +200,13 @@ function CalendarGrid({ searchedEvent, onSelectEvent, onViewProfile, onProfileCl
 
     useEffect(() => {
         const mediaQuery = window.matchMedia('(max-width: 710px)');
-        const handleChange = (e) => setIsSidebarOpen(!e.matches);
+        const handleChange = (e) => {
+            setIsSidebarOpen(!e.matches);
+            if (e.matches) {
+                setShowCreateTagForm(false);
+                setEditingTag(null);
+            }
+        };
         mediaQuery.addEventListener('change', handleChange);
         return () => mediaQuery.removeEventListener('change', handleChange);
     }, []);
